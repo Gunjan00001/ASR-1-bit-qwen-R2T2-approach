@@ -264,3 +264,26 @@ and **0 effective-weight differences** versus canonical materialization (max
 preserved and is pre-canonical. This is a **GO** for the 50-utterance B/C
 confirmation, not a WER result and not a Strategy-C promotion. Full report:
 [`base3_canonical_quantization_report.md`](base3_canonical_quantization_report.md).
+
+## 2026-12-01 addendum: INT4 full arm and calibrated PTQ measured — both NO-GO
+
+The two open cells are closed with official 50-utt measurements.
+
+- **Native int4 (full 2,000 steps, jobs 17140/17141).** Formally stable (no
+  abort; max grad 713.8; 16/16 levels). Best state (step 2000) is **19.28
+  clean / 26.14 other**, worse than the ternary baseline's 15.148/18.977
+  (paired Δ +4.13 [0.00, 8.90] clean; +7.16 [2.95, 11.69] other). The
+  artifact is larger (2.585 GB vs 2.232 GB). **REJECT.** The WER damage shows
+  up as lost word-boundary spaces (CER 4.52 clean is better than baseline 6.67
+  while WER is worse).
+- **Calibrated 2.5-bit PTQ (job 17137).** **625.85 clean / 557.05 other**,
+  Δ +610.70 / +538.07, CIs far from zero. Larger artifact (2.323 GB).
+  **REJECT.** The inference path is valid: an 8-bit control scores 5.10 WER /
+  1.41 CER / 0 loops, and `PTQLinear` matches `nn.Linear` (0.4% at 8-bit), so
+  the collapse is genuine quantization sensitivity.
+
+**The ternary `b12/step1600` pair remains the best measured accuracy/size
+point.** No candidate is promoted; the gate (≤3.74/≤6.11) is unchanged. The
+next lever is training-side state/boundary supervision
+(`docs/streaming_state_distillation_design.md`), not another precision
+allocation.

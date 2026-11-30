@@ -1171,3 +1171,49 @@ Tagged `0.2.50`. The sweep jobs `11891`–`11893` finished; no new runs launched
   `base3_near_periodic_detection.md`, `base3_streaming_robustness_validation.md`,
   `base3_streaming_robustness_final_report.md`.
 - **Tests:** 491 passed, 2 skipped; Ruff clean.
+
+## 2026-12-01 — EOS-stopping design, INT4 full arm, calibrated PTQ (all NO-GO)
+
+- **EOS-stopping design (CPU trace replay).** On the existing traces (319
+  looping chunks, 1,757 non-looping chunks, 22 episodes), an EOS-rank stopping
+  rule catches 4/22 loop episodes with 0 early stops when gated on a repeat, or
+  15/22 with 348/1,757 (19.8%) normal chunks stopped early without the gate.
+  The two hard cases are structural: `237-126133-0010` has EOS at rank 5 at
+  onset, and `1320-122612-0012` peaks one token after the first repeat.
+  **NO-GO**; no GPU validation launched. New:
+  `docs/base3_eos_stopping_policy.md`,
+  `artifacts/stage1/base3_eos_stopping_analysis.{json,csv}`,
+  `scripts/analyze_eos_stopping.py`.
+- **INT4 pilot (jobs 12894/12895, already run 2026-10-27).** Not re-run.
+  Formal abort gate **PASS** (max grad 711.6 vs 82.1 ternary, never two
+  consecutive records above 1,000; no non-finite; 16/16 levels in all 196
+  layers; checkpoint reloads at step 100, 392 tensors). Materially noisier
+  than the control but safe enough to proceed.
+- **Calibrated 2.5-bit PTQ (job 17137).** Official 50-utt: **625.85 clean /
+  557.05 other** vs 15.148/18.977 (Δ +610.70 / +538.07; paired CIs
+  [572.15, 649.05] and [501.84, 577.11]). **REJECT.**
+- **PTQ path controls.** 4.0-bit (job 17138, n=10) 211.79 WER; 8.0-bit (job
+  17139, n=5) **5.10 WER, 1.41 CER, 0 loops**. `PTQLinear` matches
+  `nn.Linear` numerically (0.4% at 8-bit). The path is valid, so the collapse
+  is genuine PTQ sensitivity, not a bug.
+- **INT4 full 2,000 steps (job 17140) + state sweep (job 17141).** 2,000/2,000
+  steps, no abort (max grad 713.8, zero steps above 1,000), 16/16 levels.
+  Official 50-utt: step 1200 24.47/30.80; step 1600 21.50/27.39; **step 2000
+  19.28/26.14** vs baseline 15.15/18.98. Paired at step 2000: +4.13 clean
+  [0.00, 8.90], +7.16 other [2.95, 11.69]. **REJECT** (pre-registered rule:
+  reject if either split is worse). The artifact is also larger (2.585 GB vs
+  2.232 GB).
+- **Segmentation finding.** INT4 improves clean CER (4.52 vs 6.67) while
+  worsening WER because word-boundary spaces are lost (`NOTHINGMORE`,
+  `THEWHOLEPERCEATING`, `DONALASTAFANI`). This is a real boundary-token
+  regression, not a tokenizer artefact.
+- **Tooling caveat.** `scripts/compare_wer.py` inverts the
+  `candidate_better_utterances` / `candidate_worse_utterances` fields (the
+  deltas and CIs are correct). Not modified here; the new tables report the
+  corrected counts.
+- **Docs/artifacts:** `docs/quantization_pilot_results.md`,
+  `artifacts/stage1/quantization_pilot_20261130.json`,
+  `artifacts/stage1/int4_full2000_summary.json`,
+  `artifacts/stage1/EXCLUDED_LARGE_FILES.json`. Committed as `75e6513`
+  (large evidence untracked, hashes recorded). Central logs:
+  `logs/qwen-asr/`.
