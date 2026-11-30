@@ -12,6 +12,13 @@ published streaming quality on CPU/edge.
 - **Scope:** English only, research use, no distribution.
 - **No R2T2 weights/code are used** — R2T2 is a benchmark target only.
 
+> **Status 2026-12-01 — research line closed.** The retained model is ternary
+> `aligned17b12/step1600`: **15.15 clean / 18.98 other** at 320 ms (50 utt;
+> 17.02 / 22.88 on the full clean/other splits). Int4, calibrated PTQ, 2-bit,
+> g64, co-training, mixed k-fp16, QEC, text/EOS guards and state distillation
+> were all measured and rejected. Consolidated report:
+> [`docs/research_consolidation_2026-12.md`](docs/research_consolidation_2026-12.md).
+
 ---
 
 ## At a glance (for a first-time reader)

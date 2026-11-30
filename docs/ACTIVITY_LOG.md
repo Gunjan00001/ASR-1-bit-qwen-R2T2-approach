@@ -1237,3 +1237,19 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   branch from `state-distill` and the CSV ledger now carries the F rows.
 - **Lesson recorded:** check `git branch -a` history for a completed
   experiment before re-implementing a design that says "NOT STARTED".
+
+## 2026-12-01 — Consolidation: research line closed, baseline retained
+
+- **Final account:** `docs/research_consolidation_2026-12.md` (supersedes the
+  2026-10-25 report as the current one; the individual studies remain the
+  detailed records). `PROJECT_STATUS.md` and `README.md` carry a dated pointer.
+- **Retained:** ternary `aligned17b12/step1600`, 15.1483 / 18.9773 at 50 utt,
+  17.0211 / 22.8768 on full C; canonical Base-3 artifact and exact B/C parity
+  unchanged. Gate ≤3.74/≤6.11 unmet.
+- **Closed:** int4, calibrated PTQ, 2-bit, g64, co-training, mixed k-fp16, QEC,
+  Hadamard, stochastic rounding, text guards, EOS stopping, state distillation.
+  Every verdict is backed by an official JSON in `artifacts/stage1/` and a row
+  in `docs/experiment_results.csv`.
+- **Remaining direction (not launched):** prefix-state supervision, a different
+  precision/activation recipe, or full-split evaluation for publication. The
+  line is closed on measured evidence; no further candidate arm is planned.

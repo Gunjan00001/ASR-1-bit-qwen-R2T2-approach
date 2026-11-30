@@ -322,3 +322,25 @@ T4.1–T4.3) + `--op-mix-frac 0.5` (standard + aligned samples) + the LSP loop
 policy, from the best offline checkpoint; launchers `scripts/qat_stream_aligned*.pbs`,
 evaluation `scripts/eval_streaming_opd.pbs` (`TRUNC=1`, `CHUNK=160|320|1000`,
 `CFG=clean|other`).
+
+---
+
+## 2026-12-01 — final consolidation (research line closed)
+
+Every pre-registered lever has now been measured. The full account is
+[`docs/research_consolidation_2026-12.md`](research_consolidation_2026-12.md);
+the short version:
+
+- **Retained:** `aligned17b12/step1600` ternary, **15.15 clean / 18.98 other**
+  (50 utt), 17.02 / 22.88 full C; canonical Base-3 artifact and exact B/C
+  parity unchanged.
+- **Rejected after measurement:** int4 (19.28/26.14, larger artifact, loses
+  word boundaries), calibrated 2.5-bit PTQ (625.85/557.05; 8-bit control 5.10
+  validates the path), 2-bit, g64, co-training, mixed k-fp16, QEC, Hadamard,
+  stochastic rounding, text guards, EOS stopping.
+- **State distillation** (branches `state-distill`): clean-only gain
+  (14.62/18.18 at 50 utt; 14.98/20.05 at 100) — **NO-GO**.
+- **Gate ≤3.74/≤6.11 remains unmet.** The gap is quantization damage, not loop
+  handling; the remaining options are a different precision/objective recipe
+  (prefix-state supervision is the one untested objective) or full-split
+  evaluation for publication.
