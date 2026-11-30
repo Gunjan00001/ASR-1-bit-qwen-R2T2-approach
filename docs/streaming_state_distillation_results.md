@@ -1,5 +1,13 @@
 # Streaming-state distillation — controlled results
 
+> **Provenance.** This experiment ran on the `state-distill` branch. The
+> implementation (`src/asr1bit/train/state_distill.py`), its 23 tests, the arm
+> launchers and the trainer integration live there at `2a84979`/`a598909`/
+> `76e3c5d`. This branch carries the results doc and the 22 official eval
+> JSONs so the verdict is visible on the main line; it does not duplicate the
+> code. The 2026-12-01 duplicate implementation on this branch was reverted
+> (`a39adc2`) and no GPU run was launched twice.
+
 _2026-10-25, branch `state-distill`, commits `2a84979` + `76e3c5d` (code) and
 the experiment commit that follows. Every number below comes from an official
 `artifacts/stage1/streaming_*.json`; guardrails and offline readouts are
