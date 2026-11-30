@@ -1,5 +1,9 @@
 # Final research report — accuracy-compression recovery experiments
 
+> **Superseded 2026-12-01:** the current account is
+> [`research_consolidation_2026-12.md`](research_consolidation_2026-12.md).
+> This historical report is retained unchanged below.
+
 > **Update 2026-10-26:** The native-int4 and calibrated-PTQ pass is documented
 > in [`quantization_method_review.md`](quantization_method_review.md) and
 > [`quantization_research_decision.md`](quantization_research_decision.md).
