@@ -72,7 +72,6 @@ from asr1bit.train.onpolicy import (
     collect_op_examples,
 )
 from asr1bit.train.qat import (
-    LayerStateTap,
     build_optimizer,
     check_finite_grads,
     distillation_loss,
@@ -86,8 +85,6 @@ from asr1bit.train.qat import (
     scale_stats,
     set_activation_quant,
     set_qat_alpha,
-    state_distill_lambda,
-    state_distillation_loss,
     validate_quant_scales,
 )
 from asr1bit.train.qec import QECController
@@ -131,16 +128,6 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--distill-weight", type=float, default=0.0,
                    help="Weight of self-distillation KL (teacher = same shadows at alpha=0).")
     p.add_argument("--distill-temp", type=float, default=2.0, help="Distillation temperature.")
-    p.add_argument(
-        "--state-distill-weight", type=float, default=0.0,
-        help="Weight of streaming-state distillation: masked MSE between the "
-             "student and frozen teacher hidden states at --state-distill-layer. "
-             "0 (default) leaves the baseline path untouched.",
-    )
-    p.add_argument("--state-distill-layer", type=int, default=14,
-                   help="Decoder layer index to tap (0-based; default is mid-depth).")
-    p.add_argument("--state-distill-warmup", type=int, default=200,
-                   help="Linear warmup steps for the state weight (0 = constant).")
     p.add_argument(
         "--qec-weight", type=float, default=0.0,
         help="Weight of the output-aware quantization-error compensation term "
@@ -308,11 +295,8 @@ def main() -> int:
 # quantized model from drifting into a bad basin and never coming back - the
 # exact failure the 1.7B retry hit before the anchor was added.
     if args.frozen_teacher:
-        if not args.distill_weight and not args.state_distill_weight:
-            raise ValueError(
-                "--frozen-teacher requires --distill-weight > 0 and/or "
-                "--state-distill-weight > 0"
-            )
+        if not args.distill_weight:
+            raise ValueError("--frozen-teacher requires --distill-weight > 0")
         teacher_wrapper = backends.load_model(
             args.model, backend="transformers", dtype=torch.float32, device="cuda:0",
             max_new_tokens=8,
@@ -323,31 +307,6 @@ def main() -> int:
         for param in teacher.parameters():
             param.requires_grad_(False)
         print("frozen teacher loaded", flush=True)
-    if args.state_distill_weight > 0 and teacher is None:
-        raise ValueError(
-            "--state-distill-weight requires --frozen-teacher 1 "
-            "(the design uses the fp16 pretrained model as the state teacher)"
-        )
-    student_state_tap = None
-    teacher_state_tap = None
-    if args.state_distill_weight > 0:
-        layers = getattr(getattr(getattr(model, "thinker", None), "model", None), "layers", None)
-        if layers is None:
-            raise RuntimeError("cannot locate decoder layers for state distillation")
-        if not 0 <= args.state_distill_layer < len(layers):
-            raise ValueError(
-                f"--state-distill-layer {args.state_distill_layer} is outside "
-                f"0..{len(layers) - 1}"
-            )
-        teacher_layers = teacher.thinker.model.layers
-        student_state_tap = LayerStateTap(layers[args.state_distill_layer])
-        teacher_state_tap = LayerStateTap(teacher_layers[args.state_distill_layer])
-        print(
-            "state distillation: "
-            f"layer {args.state_distill_layer}, weight {args.state_distill_weight}, "
-            f"warmup {args.state_distill_warmup}",
-            flush=True,
-        )
 
 # Training data: a small cache while developing, the full 28.5k-utterance
 # cache for production runs. Cached audio means the GPU never waits on I/O.
@@ -565,17 +524,12 @@ def main() -> int:
         optimizer.zero_grad()
         ce_value = None
         kl_value = None
-        state_value = None
-        state_lambda = None
         qec_value = None
         if qec is not None:
             qec.reset()
-        if args.distill_weight > 0 or args.state_distill_weight > 0 or qec is not None:
+        if args.distill_weight > 0 or qec is not None:
             teacher_out = None
-            if student_state_tap is not None:
-                student_state_tap.clear()
-                teacher_state_tap.clear()
-            if args.distill_weight > 0 or args.state_distill_weight > 0:
+            if args.distill_weight > 0:
                 if teacher is not None:
                     # Anchored distillation: frozen fp copy of the pretrained model.
                     with torch.no_grad():
@@ -596,17 +550,6 @@ def main() -> int:
                 )
                 loss = (1.0 - args.distill_weight) * ce + args.distill_weight * kl
                 kl_value = float(kl.detach())
-            if args.state_distill_weight > 0:
-                state_loss = state_distillation_loss(
-                    student_state_tap.value,
-                    teacher_state_tap.value,
-                    batch["labels"],
-                )
-                state_lambda = state_distill_lambda(
-                    step, args.state_distill_weight, args.state_distill_warmup
-                )
-                loss = loss + state_lambda * state_loss
-                state_value = float(state_loss.detach())
             qec_loss = qec.loss() if qec is not None else None
             if qec_loss is not None:
                 loss = loss + args.qec_weight * qec_loss
@@ -658,9 +601,6 @@ def main() -> int:
             if ce_value is not None:
                 record["ce"] = ce_value
                 record["kl"] = kl_value
-            if state_value is not None:
-                record["state"] = state_value
-                record["state_lambda"] = state_lambda
             if qec_value is not None:
                 record["qec"] = qec_value
                 record["qec_weight"] = args.qec_weight
