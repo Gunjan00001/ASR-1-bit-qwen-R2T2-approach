@@ -216,7 +216,7 @@ packed size, CPU RTF).
 | Caches (4k / 8k / 28.5k utts) | `data/qat_clean_train.100_{n4000,n8000,full}.pt` |
 | Run logs (one per job) | `artifacts/stage1/qat_*.log`, `eval_*.log` |
 | Result JSONs (ablations, streaming) | `artifacts/stage1/*.json` |
-| Figures (regenerate: `scripts/make_plots.py`) | `docs/figures/` |
+| Figures (regenerate: `scripts/make_plots.py`) | `docs/figures/` — index in `docs/figures/README.md`, manifest in `docs/figures/manifest.json` |
 | Launchers (all stages) | `scripts/*.pbs` |
 | Diagnostics | `scripts/diag_*.py`, `scripts/eval_streaming.py`, `scripts/inspect_checkpoint.py` |
 

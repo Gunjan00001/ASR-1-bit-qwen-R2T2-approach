@@ -111,3 +111,27 @@ not change that verdict. It is recorded as **NOT RUN**, not as a result.
 - 100-utt paired confirmation only if both splits improve.
 - Packed-size measurement of the mixed checkpoint.
 - Final CSV and research report.
+
+## 9. Figures
+
+The completed evaluations recorded in the status table and body are visualized
+below. The "Pending" list in section 8 is the earlier pre-evaluation snapshot;
+it is not a statement that the completed step-1600 evaluations are missing.
+All comparisons are the fixed 50-utt diagnostic subset; `NOT RUN` is never a
+zero. The index and caveats are in [`figures/README.md`](figures/README.md).
+
+![Baseline versus candidates](figures/01_experiment_comparison.png)
+
+![Clean versus other trade-off](figures/03_split_tradeoff.png)
+
+![ΔWER relative to baseline](figures/04_delta_vs_baseline.png)
+
+![Training stability](figures/06_training_stability.png)
+
+![Quantization and compression](figures/05_quantization_compression.png)
+
+![Research decision](figures/08_research_decision.png)
+
+![Layer sensitivity](figures/09_layer_sensitivity.png)
+
+![Streaming recipe history](figures/10_streaming_recipe_history.png)

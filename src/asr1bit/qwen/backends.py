@@ -51,6 +51,8 @@ class StreamTrace:
     language: str = ""
     revisions: int = 0
     commits: list[tuple[float, int]] = field(default_factory=list)
+    decode_sec: list[float] = field(default_factory=list)
+    guard_events: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def rtf(self) -> float:
@@ -243,15 +245,20 @@ def stream_transcribe_official(
     )
     step = max(1, round(step_sec * SAMPLE_RATE))
     chunks: list[str] = []
+    durations: list[float] = []
     total = 0.0
     for position in range(0, audio.shape[0], step):
         started = time.perf_counter()
         model.streaming_transcribe(audio[position : position + step], state)
-        total += time.perf_counter() - started
+        duration = time.perf_counter() - started
+        durations.append(duration)
+        total += duration
         _snap_text(state, chunks)
     started = time.perf_counter()
     model.finish_streaming_transcribe(state)
-    total += time.perf_counter() - started
+    duration = time.perf_counter() - started
+    durations.append(duration)
+    total += duration
     text, language = _snap_text(state, chunks)
     return StreamTrace(
         text=text,
@@ -259,6 +266,7 @@ def stream_transcribe_official(
         total_decode_sec=total,
         audio_sec=audio.shape[0] / float(SAMPLE_RATE),
         language=language,
+        decode_sec=durations,
     )
 
 
@@ -273,6 +281,8 @@ def stream_transcribe_portable(
     language: str | None = None,
     generate_kwargs: dict[str, Any] | None = None,
     lsp: LSPState | None = None,
+    guard: str | None = None,
+    guard_events: list[dict[str, Any]] | None = None,
 ) -> StreamTrace:
     """Stream with :class:`ChunkedStreamer` over the transformers backend.
 
@@ -285,7 +295,18 @@ def stream_transcribe_portable(
     length) and the revision count.
     """
     audio = np.asarray(audio, dtype=np.float32)
-    base_decode = build_transformers_decode_fn(model, **(generate_kwargs or {}))
+    if guard is not None:
+        from asr1bit.qwen.guards import build_guarded_decode_fn
+
+        base_decode = build_guarded_decode_fn(
+            model,
+            guard,
+            max_new_tokens=getattr(model, "max_new_tokens", 32),
+            event_sink=guard_events,
+            **(generate_kwargs or {}),
+        )
+    else:
+        base_decode = build_transformers_decode_fn(model, **(generate_kwargs or {}))
     durations: list[float] = []
 
     def timed_decode(prompt: str, accumulated: np.ndarray) -> str:
@@ -329,6 +350,8 @@ def stream_transcribe_portable(
         language=state.language,
         revisions=lsp.revisions if lsp is not None else 0,
         commits=commits,
+        decode_sec=list(durations),
+        guard_events=list(guard_events or []),
     )
 
 

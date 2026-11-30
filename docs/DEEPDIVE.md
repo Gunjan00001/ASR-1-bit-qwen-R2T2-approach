@@ -241,7 +241,8 @@ Progression on the offline metric (50-utt test-clean WER):
 ### 3.3 Watching the model: fp16 readout and "shadow drift"
 
 At any point we can evaluate the *same* weights at α = 0 (full precision) —
-`fp16_drift.png`. Curiously, this number gets **worse** during QAT (from 2.4 to
+panel D of [`06_training_stability.png`](figures/06_training_stability.png).
+Curiously, this number gets **worse** during QAT (from 2.4 to
 20–27). That is not a bug: the weights are being pushed into a region that is
 *good for quantized inference* and no longer good for fp16 inference. It is
 direct evidence that QAT changes *where* in weight space the model lives.
@@ -531,7 +532,7 @@ number, 14.41 vs 12.92). Never promote on a proxy.
 |---|---|---|---|---|
 | 1 | First QAT run invalid; loss didn't track | shadow-weight corruption | re-audited quantizer + shadow bookkeeping; added the exact-memorisation controllability test | LAB_NOTES (early) |
 | 2 | Naive ternary ≈96–108 WER | quantization without a recovery strategy | Stage-2 recipe (warm start → rollout → anchor → anneals) → 7.52 | §3.2 |
-| 3 | "Miracle" improvement after a resume | LR-schedule restart artifact | marked resume points separately on plots; distrust single evaluations | `wer_trajectories.png` |
+| 3 | "Miracle" improvement after a resume | LR-schedule restart artifact | marked resume points separately on plots; distrust single evaluations | [`visualization_audit.md`](visualization_audit.md) (historical per-step plot retired) |
 | 4 | Binary stuck at 10.70 offline | structural bias of the sign rule | identified stochastic rounding as the lever; implemented + tested it | §5.2 |
 | 5 | Streaming collapse (951.8, 203.5) | quantized model cannot infer the audio-to-text mapping | aligned targets (forced aligner) + LSP policy → 11.55 | §4.3 |
 | 6 | DAgger made it worse (920) | trained on its own loops | stopped training on unfiltered self-outputs | §4.2 |

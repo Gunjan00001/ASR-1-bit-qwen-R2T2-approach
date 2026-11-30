@@ -109,3 +109,13 @@ with the official streaming protocol against the unchanged baseline.
   ffn_in 23.3%) is not large, and the choice is additionally justified by the
   parameter cost.
 - The candidate's actual WER and packed size are the deciding measurements.
+
+## 6. Figure
+
+The task-impact shares, the parameter shares, and the top twelve individual
+projections are visualized in
+[`figures/09_layer_sensitivity.png`](figures/09_layer_sensitivity.png). The
+screen is a first-order proxy, not a WER; the measured candidate result remains
+the deciding evidence (see [`next_experiment_results.md`](next_experiment_results.md)).
+
+![Layer sensitivity](figures/09_layer_sensitivity.png)

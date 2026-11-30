@@ -125,55 +125,40 @@ Measured on the same 50-utt sample, 320 ms chunks:
 
 ---
 
-## WER trajectories
+## Current 1.7B figures
 
-![WER trajectories](figures/wer_trajectories.png)
+The current evidence is the 50-utt diagnostic matrix (official prefix
+algorithm, 320 ms, greedy, LSP margin 3). It is **not full LibriSpeech**. The
+baseline is b12/step1600 at **15.15 clean / 18.98 other**; the gate
+**≤3.74/≤6.11** is unmet and **no candidate has been promoted**.
 
-Reading the chart (log scale):
+![Baseline versus every candidate](figures/01_experiment_comparison.png)
 
-- **Naive attn+FFN (red)** starts at ~127 and stays ~100 — quantizing attention
-  naively destroys the model and training never recovers.
-- **FFN-only (orange)** recovers 118 → 84 → 42 → 25.7 in 2 000 steps: keeping
-  attention in fp preserves audio conditioning. (The dotted orange segment is
-  the resumed run, affected by the LR-restart bug — see `docs/ACTIVITY_LOG.md`.)
-- **Stage 2a (blue)** starts from the FFN-only checkpoint (25.7), pays +27
-  points when attention is quantized (52.8 @500), then recovers steadily to
-  **14.4** with the frozen-teacher anchor and a warm-restart cosine cycle.
-- **Stage 2b (green)** starts from the ternary checkpoint and switches to
-  binary: 51.5 → 38.1 → 25.4 → **17.5**.
-- **Long runs on 8k data (purple/brown)** continue the best checkpoints with a
-  fresh long cycle (ternary lr 2.5e-5, 8 000 steps; binary lr 2e-5, 6 000
-  steps). Ternary: 24.8 → … → **10.6 @7000 → 11.4 final**. Binary:
-  23.3 → … → **12.9 final**. The fresh LR cycle causes a transient (the model
-  is perturbed first), then the descent continues past the previous best as the
-  cosine decays.
+![Clean versus other trade-off](figures/03_split_tradeoff.png)
 
-## Final WER by configuration
+![Research decision](figures/08_research_decision.png)
 
-![Final WER by configuration](figures/final_wer.png)
+The supporting figures are the training-stability panel
+(`06_training_stability.png`), the quantization/compression panel
+(`05_quantization_compression.png`), the runtime panel
+(`07_streaming_runtime.png`), the layer-sensitivity screen
+(`09_layer_sensitivity.png`), and the 0.6B recipe history
+(`10_streaming_recipe_history.png`). The figure index is
+[`figures/README.md`](figures/README.md).
 
-## Shadow drift: the fp16 readout degrades during QAT
+### Historical 0.6B context
 
-![fp16 drift](figures/fp16_drift.png)
-
-At lr 2e-4 (long runs) the STE updates move the latent weights far from the
-pretrained basin: the fp16 readout rises to WER 80–230 even when the quantized
-readout recovers. The anchor (w=0.1) slows but does not prevent this drift. The
-**quantized model is the deliverable**; preserving the fp readout is an open
-work package (trust-region anchor).
-
-## Quantizer audit (why naive QAT is expected to fail)
-
-![Quantizer error](figures/quantizer_error.png)
-
-Per-tensor binary quantization of real decoder weights has relative Frobenius
-error **0.648** — essentially the Gaussian closed form (0.60). Group-wise
-scaling barely helps (sign pattern dominates). This is why naive 1-bit
-conversion collapses; recovery must come from training, not from the quantizer.
+The previous per-step WER, final-WER, shadow-drift, quantizer-error and
+roadmap PNGs were retired: three read untracked logs and the finals/roadmap
+were partly hardcoded. Their conclusions are preserved in the committed JSONs
+and in [`ACTIVITY_LOG.md`](ACTIVITY_LOG.md) / [`DEEPDIVE.md`](DEEPDIVE.md).
+The 0.6B collapse-and-fix path is now figure `10_streaming_recipe_history.png`;
+the current 1.7B matrix is figures 01/03/04/08. Packed size is serialization,
+not runtime memory; no speedup is claimed.
 
 ## Roadmap status
 
-![Roadmap](figures/roadmap.png)
+
 
 | Stage | Status | Notes |
 |---|---|---|

@@ -1,5 +1,12 @@
 # Activity log (append-only)
 
+> **Figure note (2026-10-26):** The PNG filenames in the historical entries
+> below are the pre-redesign set. Those eight PNGs were retired; the current
+> figures, mapping and data sources are in
+> [`docs/figures/README.md`](figures/README.md) and
+> [`docs/visualization_audit.md`](visualization_audit.md). No historical result
+> was changed.
+
 > New here — or preparing a viva/interview? Read
 > [`docs/DEEPDIVE.md`](DEEPDIVE.md) first: it explains the project from the
 > ground up and indexes every failed and successful attempt with its number.
@@ -1105,3 +1112,62 @@ Tagged `0.2.50`. The sweep jobs `11891`–`11893` finished; no new runs launched
 | job | what | status | ETA |
 |---|---|---|---|
 | 12342 | `qat_stream_aligned17b17.pbs` — **policy decoder_ffn** (FFN ternary, attn fp16), deep 9.85 base, lr 2.5e-6, 6 000 aligned (cached), mix 0.5, 2 000 steps | queued | training ≈6 h + end phase; state sweep follows |
+
+## 2026-11-01 — Canonical ternary quantization: B/C parity restored
+
+- **Root cause (refined):** `weight_scale` is stored as `log_scale`; the old
+  paths evaluated `gamma = exp(log_scale)` in FP32 on different devices. At
+  layer-2 `q_proj[656,300]` the GPU gamma was one ULP larger than the CPU
+  gamma, moving `W/gamma` from `-0.5000000415` to exactly `-0.5`; ties-to-even
+  then produced code `0` on GPU and `-1` from the CPU packer. The weight was
+  never corrupt, and no GEMM/packing/activation bug was involved.
+- **Did:** added `canonical_ternary_scale`, `round_half_to_even`, and
+  `canonical_ternary_codes` in `src/asr1bit/quant.py`: gamma and the ratio are
+  evaluated in FP64 on CPU, gamma is cast once to FP32, rounding is explicit
+  ties-to-even, and codes clamp to `{-1,0,+1}`. Materialization, Base-3
+  packing, packed loading, parameter parity, and the diagnostics now share
+  this path. New artifact:
+  `artifacts/stage1/base3_b12_step1600_canonical.a3p`
+  (SHA-256 `f212ee4b…c85cce4bb`); the old artifact is preserved.
+- **Result:** canonical vs new packed codes **0 / 1,409,286,144**; B vs C
+  effective weights **0 differences, max 0.0**; all **196** CPU BitLinear
+  layers have identical weights, scales, and outputs; problematic index is
+  code `-1`, weight `-0.022422809153795242`. The only canonical-vs-legacy code
+  change is layer 23 `mlp.up_proj[429,1358]` (gamma ULP).
+- **Tests:** 479 passed, 2 skipped; ruff clean. New
+  `tests/test_canonical_ternary.py`.
+- **Decision:** **GO** for the 50-utterance B/C confirmation using the new
+  artifact; no 100-utterance run, no Strategy-C promotion, no WER claim.
+- **Evidence:** `docs/base3_canonical_quantization_report.md`,
+  `artifacts/stage1/base3_canonical_verification.json`,
+  `artifacts/stage1/base3_canonical_parameter_parity.json`,
+  `artifacts/stage1/base3_canonical_layer_parity_cpu.json`.
+
+## 2026-11-04 — near-periodic/EOS repetition research (NO-GO on promotion)
+
+- **Why:** close the streaming robustness gap without reopening canonical
+  quantization. Frozen checkpoint `0728fe2e…b1e345` and canonical artifact
+  `f212ee4b…c85cce4bb` were verified unchanged.
+- **Taxonomy:** 54 unique looping utterances; 17 near-periodic, 8 legitimate
+  repeated speech, 4 traced EOS collapse, 1 exact periodic, 24 other/noisy.
+- **Offline detectors:** approximate periodicity (token/char ≥0.4) catches
+  42/101 loop rows with 0/4,048 normal false positives; diversity catches
+  44/101; union 46/101. Exact-period LSP catches 1/101. Trace replay: combined
+  guard detects 13/13 looping path-cases with 0 false positives and median 0
+  chunks latency (max 1); EOS alone 8/13; state alone 13/13 but up to 19 chunks
+  late.
+- **Online dev-50 320 ms:** combined guard clean 12.79/5.74 vs 16.52/9.77
+  (one outlier, 96.49→35.09) and other 21.36/9.96 vs 22.93/11.79 (one loop,
+  191.67→66.67); no harmful utterances. EOS/state alone were neutral on other;
+  approx alone neutral on clean.
+- **Held-out:** 50 clean/other neutral (0 events). 250 other 20.49/9.85 vs
+  20.70/10.15 (delta −0.20 WER, CI −0.63..0.00), **16 vs 16 LSP truncations**,
+  detector loops 3→2, one helpful/zero harmful.
+- **Chunk sizes:** 160 ms clean/other neutral (0 events); 1000 ms clean neutral,
+  other WER 22.93 unchanged with CER 11.13 vs 14.54 and 7 vs 7 truncations.
+- **Decision:** **NO-GO on promotion**; guard remains default-off. Runtime
+  differences across duplicate runs were environmental (no speedup claim).
+- **Docs:** `base3_repetition_taxonomy.md`, `base3_eos_termination_research.md`,
+  `base3_near_periodic_detection.md`, `base3_streaming_robustness_validation.md`,
+  `base3_streaming_robustness_final_report.md`.
+- **Tests:** 491 passed, 2 skipped; Ruff clean.

@@ -14,7 +14,7 @@ _Generated 2026-10-23 from the repository and live scheduler state. Branch
 | train data | `data/qat_clean_train.100_n8000.pt` — **8 000 utterances** (this is the aligned-set ceiling) |
 | aligned cache | `data/aligned_cache/` keys for 1 200 / 2 400 / 6 000 / 8 000 |
 | evaluator | `scripts/eval_streaming_17b.pbs` → `scripts/eval_streaming.py`; official Qwen3-ASR prefix algorithm, 320 ms chunks, LSP loop policy, 50 utts per split |
-| figures | `scripts/make_plots.py` → `docs/figures/`, `artifacts/stage1/wer_summary.json` |
+| figures | `scripts/make_plots.py` → `docs/figures/`, `docs/figures/manifest.json`; index in `docs/figures/README.md` |
 
 ## Reference points (verified against committed records)
 

@@ -43,6 +43,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -76,11 +77,15 @@ from asr1bit.train.qat import (
     distillation_loss,
     freeze_non_bitlinear,
     grad_norms,
+    int4_code_stats,
     progressive_alpha,
     quantization_delay_alpha,
+    reinitialize_int4_scales,
+    resolve_quantization_delay,
     scale_stats,
     set_activation_quant,
     set_qat_alpha,
+    validate_quant_scales,
 )
 from asr1bit.train.qec import QECController
 from asr1bit.train.samples import interleave_with_ratio, select_evenly
@@ -115,6 +120,11 @@ def parse_args() -> argparse.Namespace:
         help="delay = fp warmup then constant alpha=1 (safe); ramp = blended (unsafe, see LAB_NOTES).",
     )
     p.add_argument("--alpha-warmup-frac", type=float, default=0.3, help="Delay fraction before alpha=1.")
+    p.add_argument(
+        "--alpha-delay-steps", type=int, default=None,
+        help="Absolute fp-only delay in steps; overrides --alpha-warmup-frac. "
+             "The b12 recipe's 2%% fraction is exactly 40 steps at 2 000 total.",
+    )
     p.add_argument("--distill-weight", type=float, default=0.0,
                    help="Weight of self-distillation KL (teacher = same shadows at alpha=0).")
     p.add_argument("--distill-temp", type=float, default=2.0, help="Distillation temperature.")
@@ -137,6 +147,13 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--frozen-teacher", type=int, default=0,
                    help="1 = distillation teacher is a frozen fp copy of the pretrained model.")
     p.add_argument("--log-grad-norms", type=int, default=1)
+    p.add_argument(
+        "--abort-max-grad", type=float, default=0.0,
+        help="Abort after --abort-after consecutive steps with max grad above "
+             "this value (0 = disabled). Use 1000 for the stability pilot.",
+    )
+    p.add_argument("--abort-after", type=int, default=2,
+                   help="Consecutive over-threshold gradient records before abort.")
     p.add_argument("--zero-shot", type=int, default=0, help="Evaluate alpha=1 without training")
     p.add_argument("--eval-every", type=int, default=0, help="WER eval interval during training (0=off)")
     p.add_argument("--eval-both", type=int, default=1, help="1 = score binary and ternary at evals; 0 = training precision only.")
@@ -154,6 +171,11 @@ def parse_args() -> argparse.Namespace:
     )
     p.add_argument("--save-dir", default=None, help="Directory for shadow checkpoints.")
     p.add_argument("--save-every", type=int, default=0, help="Checkpoint interval in steps (0=only at end).")
+    p.add_argument(
+        "--run-tag", default=None,
+        help="Short suffix for the results JSON, e.g. '4bit_pilot'; prevents a "
+             "pilot from overwriting the control's established result file.",
+    )
     p.add_argument("--quant-stochastic", type=int, default=0,
                    help="1 = unbiased stochastic rounding of the quantized weights during training "
                         "(the 'stochastic precision' lever); evals always round deterministically. "
@@ -380,7 +402,11 @@ def main() -> int:
     if not args.lazy_collate:
         batches = [collate(train_examples[i : i + args.batch_size], processor)
                    for i in range(0, len(train_examples), args.batch_size)]
-    alpha_warmup = max(1, int(args.steps * args.alpha_warmup_frac))
+    alpha_warmup = resolve_quantization_delay(
+        args.steps, args.alpha_warmup_frac, args.alpha_delay_steps
+    )
+    print(f"quantization delay: {alpha_warmup} fp-only steps", flush=True)
+    grad_abort_count = 0
     history = []
     start_step = 0
 # Two ways to continue: init_from starts a fresh phase with a new schedule
@@ -396,6 +422,9 @@ def main() -> int:
         if start_step > 0:
             scheduler.last_epoch = start_step
             print(f"lr schedule advanced to step {start_step}", flush=True)
+    if args.bit_width in (4.0, "4bit", "int4") and args.learnable_scale:
+        reset = reinitialize_int4_scales(model)
+        print(f"reinitialized int4 scales on {reset} layers from loaded weights", flush=True)
 
     standard_examples = train_examples
     op_utterances: list = []
@@ -550,7 +579,19 @@ def main() -> int:
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             optimizer.step()
         scheduler.step()
+        validate_quant_scales(model)
         max_norm = max(norms.values()) if norms else 0.0
+        if args.abort_max_grad > 0:
+            if max_norm > args.abort_max_grad:
+                grad_abort_count += 1
+            else:
+                grad_abort_count = 0
+            if grad_abort_count >= max(1, args.abort_after):
+                raise RuntimeError(
+                    f"gradient safety abort at step {step + 1}: "
+                    f"{max_norm:.1f} > {args.abort_max_grad:g} for "
+                    f"{grad_abort_count} consecutive steps"
+                )
         if step == 0 and args.log_grad_norms:
             top = sorted(norms.items(), key=lambda kv: -kv[1])[:5]
             print("top grad norms:", [(n.split(".")[-2] + "." + n.split(".")[-1], round(v, 4)) for n, v in top], flush=True)
@@ -636,6 +677,8 @@ def main() -> int:
 # the end-of-run evaluation. The run's JSON is the artifact of record.
     results["history"] = history
     results["qat_seconds"] = time.perf_counter() - started
+    if torch.cuda.is_available():
+        results["peak_gpu_memory_bytes"] = int(torch.cuda.max_memory_allocated())
     if args.op_rollout or args.aligned_targets:
         results["on_policy_examples"] = len(op_examples)
         results["on_policy_utterances"] = len(op_utterances)
@@ -659,7 +702,21 @@ def main() -> int:
         results["binary"] = evaluate(wrapper, eval_utts, args.eval_n)
         set_precision(model, 1.58, 1.0)
         results["ternary"] = evaluate(wrapper, eval_utts, args.eval_n)
-    print(json.dumps({k: results[k] for k in ("pretrained", "fp16", "binary", "ternary")}, indent=2), flush=True)
+        # The training width must be in the run record even when it is neither
+        # binary nor ternary; otherwise a 4-bit run's own readout is missing
+        # from its end-of-run JSON.
+        if args.bit_width not in (1.0, 1.58):
+            set_precision(model, args.bit_width, 1.0)
+            results["quantized"] = evaluate(wrapper, eval_utts, args.eval_n)
+            results["quantization_code_stats"] = int4_code_stats(model)
+    print(
+        json.dumps(
+            {k: results[k] for k in ("pretrained", "fp16", "binary", "ternary", "quantized")
+             if k in results},
+            indent=2,
+        ),
+        flush=True,
+    )
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -675,6 +732,10 @@ def main() -> int:
     if fp16_layers:
         digest = hashlib.sha1("\n".join(sorted(fp16_layers)).encode()).hexdigest()[:8]
         tag += f"_mix{len(fp16_layers)}_{digest}"
+    if args.run_tag:
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", args.run_tag):
+            raise ValueError("--run-tag may contain letters, digits, '_' and '-' only")
+        tag += f"_{args.run_tag}"
     (out_dir / f"stage1_{tag}.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
     print("wrote", out_dir / f"stage1_{tag}.json", flush=True)
     return 0

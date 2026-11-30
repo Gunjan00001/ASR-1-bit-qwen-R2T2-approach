@@ -18,6 +18,53 @@ import torch.nn.functional as F
 from torch import nn
 
 from asr1bit.bitlinear import BitLinear
+from asr1bit.quant import quantize_int4
+
+
+def reinitialize_int4_scales(model: nn.Module) -> int:
+    """Recompute int4 step sizes from the loaded weights.
+
+    ``load_checkpoint`` restores every trainable tensor, including the
+    ternary-trained ``weight_scale``.  That scale is a mean-|W| step, not an
+    int4 step.  For an int4 candidate we must reinitialize the step from the
+    actual loaded weights (``max|W|/8`` per tensor/group) before training;
+    otherwise the pilot silently tests the wrong codebook range.
+    """
+    count = 0
+    for module in model.modules():
+        if (
+            isinstance(module, BitLinear)
+            and module.bit_width in (4.0, "4bit", "int4")
+            and module.learnable_scale
+        ):
+            module._init_weight_scale()
+            count += 1
+    return count
+
+
+def int4_code_stats(model: nn.Module) -> dict[str, float | int]:
+    """Count actual int4 code utilization for every int4 BitLinear.
+
+    A 16-level codebook is necessary but not sufficient: a tensor may use only
+    a subset.  This reports the observed range so the pilot cannot claim "16
+    levels" from the format alone.
+    """
+    counts: list[int] = []
+    for module in model.modules():
+        if not isinstance(module, BitLinear) or module.bit_width not in (4.0, "4bit", "int4"):
+            continue
+        gamma = module.gamma().detach() if module.learnable_scale else None
+        q, _scale = quantize_int4(module.weight, module.group_size, gamma=gamma)
+        counts.append(int(torch.unique(q).numel()))
+    if not counts:
+        return {}
+    return {
+        "layers": len(counts),
+        "levels": 16,
+        "unique_min": min(counts),
+        "unique_mean": sum(counts) / len(counts),
+        "unique_max": max(counts),
+    }
 
 
 def progressive_alpha(
@@ -28,6 +75,34 @@ def progressive_alpha(
         return float(end)
     fraction = min(max(step, 0), total_steps) / total_steps
     return float(start + (end - start) * fraction)
+
+
+def resolve_quantization_delay(
+    steps: int, fraction: float, absolute_steps: int | None
+) -> int:
+    """Resolve the fp-only delay; an absolute value is exact by design.
+
+    The baseline 2% recipe is 40 steps at 2 000 total steps.  A 100-step pilot
+    using 2% would get only one fp step, which confounds stability with the
+    delay.  Pass ``absolute_steps=40`` for the pilot.
+    """
+    if absolute_steps is not None:
+        if absolute_steps < 0:
+            raise ValueError("absolute quantization delay must be >= 0")
+        return int(absolute_steps)
+    return max(1, int(steps * fraction))
+
+
+def validate_quant_scales(model: nn.Module) -> None:
+    """Raise if any learnable quantization scale is non-finite or non-positive."""
+    for module in model.modules():
+        if isinstance(module, BitLinear) and module.learnable_scale:
+            raw = module.weight_scale.detach()
+            gamma = module.gamma().detach()
+            if not torch.isfinite(raw).all():
+                raise FloatingPointError("invalid quantization log-scale (non-finite parameter)")
+            if not torch.isfinite(gamma).all() or not torch.all(gamma > 0):
+                raise FloatingPointError("invalid effective quantization scale (non-finite or <= 0)")
 
 
 def quantization_delay_alpha(step: int, delay_steps: int) -> float:

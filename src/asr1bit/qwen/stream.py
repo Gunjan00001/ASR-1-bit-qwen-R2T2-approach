@@ -13,6 +13,7 @@ policy and its append-only invariant are Stage 4 / T4.4.
 from __future__ import annotations
 
 import re
+import zlib
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Protocol
@@ -266,6 +267,39 @@ def word_safe_cut(text: str, limit: int, margin_words: int = 0) -> int:
     return cut
 
 
+def truncate_diverse_loop(
+    text: str,
+    *,
+    window_words: int = 20,
+    min_words: int = 20,
+    ttr_threshold: float = 0.5,
+    compression_threshold: float = 0.4,
+) -> tuple[str, bool]:
+    """Cut a noisy/near-periodic trailing loop using a diversity test.
+
+    Exact periodic matching misses loops whose repeated unit varies
+    (``NE ON O ... NE O ... UNO ON ...``). This guard scans for the first
+    window of ``min_words``..``window_words`` words whose type-token ratio and
+    zlib compression ratio are both low, then cuts at that window's start.
+    It is an emission guard only; it does not change weights or decoding.
+    """
+    words = text.split()
+    if len(words) < min_words:
+        return text, False
+    for onset in range(len(words) - min_words + 1):
+        window = words[onset : onset + window_words]
+        if len(window) < min_words:
+            break
+        ttr = len({word.lower() for word in window}) / len(window)
+        if ttr >= ttr_threshold:
+            continue
+        joined = " ".join(window)
+        compressed = len(zlib.compress(joined.encode("utf-8"))) / max(1, len(joined))
+        if compressed < compression_threshold:
+            return " ".join(words[:onset]), True
+    return text, False
+
+
 def truncate_trailing_loop(
     text: str,
     *,
@@ -346,12 +380,14 @@ class LSPState:
 
     margin_words: int = 0
     truncate_loops: bool = False
+    diverse_loop_guard: bool = False
     committed: str = ""
     pending: str = ""
     last_full: str = ""
     updates: int = 0
     revisions: int = 0
     loop_truncations: int = 0
+    diverse_loop_truncations: int = 0
     commit_lengths: list[int] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -372,6 +408,12 @@ class LSPState:
             full_text, looped = truncate_trailing_loop(full_text)
             if looped:
                 self.loop_truncations += 1
+        if self.diverse_loop_guard:
+            # Exact periodic matching misses near-periodic loops; a
+            # low-diversity window is the second, independent guard.
+            full_text, diverse = truncate_diverse_loop(full_text)
+            if diverse:
+                self.diverse_loop_truncations += 1
         previous = self.committed + self.pending
         if full_text != previous:
             self.updates += 1
@@ -402,6 +444,8 @@ class LSPState:
         pending = self.pending
         if self.truncate_loops:
             pending, _ = truncate_trailing_loop(pending)
+        if self.diverse_loop_guard:
+            pending, _ = truncate_diverse_loop(pending)
         if pending:
             self.committed = self.committed + pending
             self.pending = ""

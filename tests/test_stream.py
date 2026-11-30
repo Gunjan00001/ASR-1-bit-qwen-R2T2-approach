@@ -17,6 +17,7 @@ from asr1bit.qwen.stream import (
     flush_lsp,
     parse_stream_output,
     rollback_prefix,
+    truncate_diverse_loop,
     truncate_trailing_loop,
     update_lsp,
     word_safe_cut,
@@ -348,6 +349,35 @@ class TestTruncateTrailingLoop:
         assert truncate_trailing_loop("") == ("", False)
 
 
+class TestTruncateDiverseLoop:
+    def test_catches_noisy_near_periodic_loop(self):
+        # Representative tail from the diagnosed 61-70970-0000 failure:
+        # near-periodic, but not an exact repeated unit.
+        tail = (
+            "O NE O NE O NE O NE O NE O NE O NE O NE O NE ON O NE ON O "
+            "NE ON O NE ON O NE ON O NE ON O NE ON O NE ON O NE ON O "
+            "NE O NE ON O NE O NE O NE O NE O NE ON O NE O NE O NE O "
+            "NE ON O NE O NE O NE O NE O NE O NE O NO O NE O ON O NE ON O "
+            "ON UNO ON UNO ON UNO ON UNO ON UNO O NE O NE O NE O NE O O NE O "
+            "NE O O NE O O NE O O NO O NE O NO O NO O NE O NO O NO ON O NE O NO"
+        )
+        text = "YOUNG FITZOOTH HAD BEEN COMMANDED TO HIS MOTHER CHAMBER " + tail
+        cleaned, looped = truncate_diverse_loop(text)
+        assert looped
+        assert 0 < len(cleaned.split()) < len(text.split())
+        assert "UNO ON" not in cleaned
+
+    def test_does_not_cut_normal_text(self):
+        text = (
+            "THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG AND THEN RUNS "
+            "AWAY INTO THE FOREST WHERE IT FINDS A SMALL CLEARING"
+        )
+        assert truncate_diverse_loop(text) == (text, False)
+
+    def test_short_text_is_untouched(self):
+        assert truncate_diverse_loop("OH NO NO") == ("OH NO NO", False)
+
+
 class TestLSPLoopPolicy:
     def test_looping_tail_is_never_committed(self):
         state = LSPState(truncate_loops=True)
@@ -374,6 +404,21 @@ class TestLSPLoopPolicy:
         update_lsp(state, "A B C D D D D")
         assert state.loop_truncations == 0
         assert state.text == "A B C D D D D"
+
+    def test_diverse_guard_is_counted(self):
+        state = LSPState(diverse_loop_guard=True)
+        update_lsp(
+            state,
+            "A NORMAL PREFIX "
+            + "O NE O NE O NE O NE O NE O NE O NE O NE O NE ON O NE ON O "
+            "NE ON O NE ON O NE ON O NE ON O NE ON O NE ON O NE ON O "
+            "NE O NE ON O NE O NE O NE O NE O NE ON O NE O NE O NE O "
+            "NE ON O NE O NE O NE O NE O NE O NE O NO O NE O ON O NE ON O "
+            "ON UNO ON UNO ON UNO ON UNO ON UNO O NE O NE O NE O NE O O NE O "
+            "NE O O NE O O NE O O NO O NE O NO O NO O NE O NO O NO ON O NE O NO",
+        )
+        assert state.diverse_loop_truncations >= 1
+        assert "UNO ON" not in state.text
 
 
 class TestLSPWithStreamer:

@@ -304,6 +304,9 @@ class TestStreamTrace:
         trace = StreamTrace(text="", total_decode_sec=1.0, audio_sec=0.0)
         assert trace.rtf == float("inf")
 
+    def test_decode_sec_defaults_empty(self):
+        assert StreamTrace(text="x").decode_sec == []
+
 
 class TestOfficialStreaming:
     def test_extracts_trace_and_flushes(self):
@@ -312,6 +315,8 @@ class TestOfficialStreaming:
         trace = stream_transcribe_official(model, audio, chunk_size_sec=2.0, step_sec=1.0)
         assert model.calls == 2
         assert model.finished == 1
+        assert len(trace.decode_sec) == 5  # four chunks + finish
+        assert abs(sum(trace.decode_sec) - trace.total_decode_sec) < 1e-6
         assert trace.text == "chunk 2 done"
         assert trace.chunks == ["chunk 1", "chunk 2", "chunk 2 done"]
         assert trace.audio_sec == pytest.approx(4.0)

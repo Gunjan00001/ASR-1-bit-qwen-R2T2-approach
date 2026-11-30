@@ -1,5 +1,11 @@
 # Research decision
 
+> **Update 2026-10-26:** This decision predates the native-int4 / calibrated-PTQ
+> pass. The current decision is
+> [`quantization_research_decision.md`](quantization_research_decision.md):
+> the corrected int4 pilot was unstable and stopped, PTQ is reconstruction-only
+> with WER **NOT_RUN**, and **no candidate is promoted**. The gate is unchanged.
+
 _2026-10-25, verified against `docs/experiment_results.csv` and the official
 JSONs._
 
@@ -50,3 +56,12 @@ the untested axis is the *objective*. The current teacher signal is output-logit
 KL only (T=2.0, weight 0.05), which cannot correct a repetitive streaming state
 until tokens are already wrong. A per-chunk state loss is the one intervention
 that targets the observed failure mode directly.
+
+## Visual summary
+
+The current 1.7B matrix is the 50-utt diagnostic subset. No candidate has been
+promoted; the gate remains ≤3.74 clean / ≤6.11 other.
+
+![Research decision](figures/08_research_decision.png)
+
+![Baseline versus candidates](figures/01_experiment_comparison.png)

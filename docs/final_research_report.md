@@ -1,5 +1,12 @@
 # Final research report — accuracy-compression recovery experiments
 
+> **Update 2026-10-26:** The native-int4 and calibrated-PTQ pass is documented
+> in [`quantization_method_review.md`](quantization_method_review.md) and
+> [`quantization_research_decision.md`](quantization_research_decision.md).
+> The corrected int4 pilot was unstable and stopped before a full run; PTQ is
+> reconstruction-only with WER **NOT_RUN**. No candidate was promoted and the
+> gate is unchanged. The historical report below is retained.
+
 _2026-10-25, branch `next-experiments` (off `quant-recovery` @ `742b5d1`;
 `stage-1` untouched at `bdcf58a`). Every metric below is from a committed
 official-evaluation JSON; diagnostic subsets are labelled._
@@ -148,3 +155,21 @@ a **different quantization granularity**, not another schedule:
 Do not rerun QEC, co-training doses, or the frozen-k mixed transplant without a
 new mechanism. Any next candidate must pass the same both-splits official
 evaluation and a larger paired confirmation before promotion.
+
+## 11. Figures
+
+All values are the fixed 50-utt diagnostic subset (official 320 ms streaming
+protocol), not full LibriSpeech. The complete index, data sources, and caveats
+are in [`figures/README.md`](figures/README.md).
+
+![Baseline versus candidates](figures/01_experiment_comparison.png)
+
+![Clean versus other trade-off](figures/03_split_tradeoff.png)
+
+![ΔWER relative to baseline](figures/04_delta_vs_baseline.png)
+
+![Quantization and compression](figures/05_quantization_compression.png)
+
+![Training stability](figures/06_training_stability.png)
+
+![Research decision](figures/08_research_decision.png)

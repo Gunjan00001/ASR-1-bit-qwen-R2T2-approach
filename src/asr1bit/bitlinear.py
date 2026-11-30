@@ -19,14 +19,18 @@ import torch.nn.functional as F
 from torch import nn
 
 from asr1bit.quant import (
+    canonical_ternary_codes,
+    canonical_ternary_scale,
     dequantize_weights,
     quantize_2bit,
     quantize_binary,
+    quantize_int4,
     quantize_ternary,
 )
 
 _TERNARY_WIDTHS = (1.58, "ternary")
 _TWO_BIT_WIDTHS = (2.0, "2bit")
+_FOUR_BIT_WIDTHS = (4.0, "4bit", "int4")
 
 
 def absmax_quantize_activations(x: torch.Tensor, bits: int = 8) -> torch.Tensor:
@@ -38,8 +42,11 @@ def absmax_quantize_activations(x: torch.Tensor, bits: int = 8) -> torch.Tensor:
 
 
 class BitLinear(nn.Module):
-    """Linear layer whose weights are binary (``bit_width=1``) or ternary
-    (``bit_width=1.58``) on the forward pass, with an fp32 shadow weight."""
+    """Linear layer with a quantized forward and an fp32 shadow weight.
+
+    Supported grids: binary (``bit_width=1``), ternary (``1.58``), signed int4
+    (``4.0``, 16 levels), and the four-level 2-bit mode (``2.0``).
+    """
 
     def __init__(
         self,
@@ -92,12 +99,31 @@ class BitLinear(nn.Module):
         return self.weight_scale.exp().clamp(min=1e-8, max=1.0)
 
     def _init_weight_scale(self) -> None:
-        """Re-initialize the log-scale so ``gamma`` starts at the observed ``mean|W|``."""
+        """Re-initialize the log-scale for the selected precision.
+
+        Ternary/binary keep the established ``mean|W|`` initialization.  A
+        signed int4 grid uses the LSQ step-size initialization
+        ``2*mean|W| / sqrt(7)`` per tensor or group.  This is an initialization
+        choice, not an extra training objective or schedule.
+        """
         if self.weight_scale is None:
             return
         with torch.no_grad():
             weight = self.weight.detach()
-            if self.group_size is None:
+            if self.bit_width in _FOUR_BIT_WIDTHS:
+                # LSQ initialization for signed int4 (Qp=7), not max/8:
+                # 2*mean|W|/sqrt(7).  This is independent of the ternary
+                # checkpoint's learned scale and avoids the outlier-dominated
+                # step that made the corrected pilot unstable.
+                if self.group_size is None:
+                    value = 2.0 * weight.abs().mean().reshape(()) / (7.0 ** 0.5)
+                else:
+                    value = (
+                        2.0
+                        * weight.reshape(-1, self.group_size).abs().mean(dim=1, keepdim=True)
+                        / (7.0 ** 0.5)
+                    )
+            elif self.group_size is None:
                 value = weight.abs().mean().reshape(())
             else:
                 value = weight.reshape(-1, self.group_size).abs().mean(dim=1, keepdim=True)
@@ -113,6 +139,8 @@ class BitLinear(nn.Module):
                 )
             elif self.bit_width in _TWO_BIT_WIDTHS:
                 qw, _ = quantize_2bit(self.weight, self.group_size, gamma=gamma.detach())
+            elif self.bit_width in _FOUR_BIT_WIDTHS:
+                qw, _ = quantize_int4(self.weight, self.group_size, gamma=gamma.detach())
             else:
                 qw, _ = quantize_binary(self.weight, self.group_size, stochastic=round_stochastic)
             dequantized = dequantize_weights(qw, gamma, self.group_size)
@@ -122,6 +150,8 @@ class BitLinear(nn.Module):
                 qw, scale = quantize_ternary(self.weight, self.group_size, stochastic=round_stochastic)
             elif self.bit_width in _TWO_BIT_WIDTHS:
                 qw, scale = quantize_2bit(self.weight, self.group_size)
+            elif self.bit_width in _FOUR_BIT_WIDTHS:
+                qw, scale = quantize_int4(self.weight, self.group_size)
             else:
                 qw, scale = quantize_binary(self.weight, self.group_size, stochastic=round_stochastic)
             dequantized = dequantize_weights(qw, scale, self.group_size)
@@ -167,3 +197,42 @@ class BitLinear(nn.Module):
             f"bit_width={self.bit_width}, quantize_activations={self.quantize_activations}, "
             f"group_size={self.group_size}, learnable_scale={self.learnable_scale}"
         )
+
+
+def materialize_effective_weights(model: nn.Module) -> int:
+    """Replace each BitLinear shadow ``W`` with its effective ``Q`` in memory.
+
+    This is an opt-in inference diagnostic, not a change to the default path.
+    It makes the model evaluate exactly ``Q`` instead of the original STE
+    expression ``W + (Q - W)``.
+
+    Codes and gamma are produced by :func:`asr1bit.quant.canonical_ternary_codes`
+    and :func:`asr1bit.quant.canonical_ternary_scale`, the same functions used
+    by Base-3 packing and loading.  Returns the number of modified modules.
+    """
+    count = 0
+    with torch.no_grad():
+        for module in model.modules():
+            if not isinstance(module, BitLinear):
+                continue
+            if module.weight_scale is None:
+                raise ValueError(
+                    "canonical materialization requires learnable_scale=True "
+                    "on every BitLinear"
+                )
+            codes = canonical_ternary_codes(
+                module.weight, module.weight_scale.detach(), module.group_size
+            )
+            gamma = canonical_ternary_scale(
+                module.weight_scale.detach(),
+                dtype=module.weight.dtype,
+                device=module.weight.device,
+            )
+            effective = dequantize_weights(
+                codes.to(dtype=module.weight.dtype), gamma, module.group_size
+            )
+            module.weight.copy_(effective)
+            module.alpha = 1.0
+            module.stochastic = False
+            count += 1
+    return count
