@@ -330,3 +330,28 @@ under the dual constraints of preserving the committed baseline and the storage
 win. Do not run the 100-utterance confirmation or promote the packed checkpoint.
 The next decision is a design choice: retain fp32 shadows (no storage win),
 re-baseline fixed-code `Q` inference for both paths (new semantics), or stop.
+
+## 2026-12-01 — streaming-state distillation pair (preregistered)
+
+**Hypothesis.** A masked hidden-state MSE at decoder layer 14 between the
+student and the frozen fp16 teacher penalises drift before it becomes
+repetition or lost word boundaries. Motivation: the int4 arm's measured damage
+is a boundary regression (CER improves while WER worsens through merged
+words), and every output-side guard is exhausted.
+
+**Single variable.** `--state-distill-weight`: **A = 0** (b12 recipe control),
+**B = 0.05**. Everything else identical: `b12/step1600` init, 2 000 steps,
+`lr 2.5e-6` cosine, 40-step absolute fp-only delay, frozen teacher KL 0.05,
+6 000 aligned + 8 000-cache mix 0.5, `op_max_samples 2400`, layer 14, warmup
+200 steps, checkpoints every 400 steps.
+
+**Accept.** Both 50-utt splits strictly below 15.148/18.977, loop truncations
+not increased, stable training (no abort), λ=0 reproduces the baseline loss
+exactly. 100-utt paired confirmation only if both splits improve.
+
+**Reject.** Either split worse, loops increased, instability, or a
+non-16-level artefact (not applicable here). The gate ≤3.74/≤6.11 is unchanged;
+a single-split improvement is not a promotion.
+
+**Evidence to produce.** `artifacts/stage1/streaming_state_distill_{A,B}_step*_{split}.json`,
+paired bootstrap JSONs, `docs/streaming_state_distillation_results.md`.

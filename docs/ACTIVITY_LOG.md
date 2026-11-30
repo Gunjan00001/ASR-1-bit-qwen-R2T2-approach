@@ -1217,3 +1217,21 @@ Tagged `0.2.50`. The sweep jobs `11891`–`11893` finished; no new runs launched
   `artifacts/stage1/EXCLUDED_LARGE_FILES.json`. Committed as `75e6513`
   (large evidence untracked, hashes recorded). Central logs:
   `logs/qwen-asr/`.
+
+## 2026-12-01 — Streaming-state distillation implemented and tested
+
+- **Code.** `src/asr1bit/train/qat.py` gains `LayerStateTap` (forward hook),
+  `state_distillation_loss` (masked `MSE(LN(student), LN(teacher))` on
+  `labels != -100`), and `state_distill_lambda` (linear warmup; weight 0
+  returns exactly 0.0). `scripts/run_stage1_qat.py` gains
+  `--state-distill-weight` (default 0), `--state-distill-layer` (default 14)
+  and `--state-distill-warmup` (default 200); the term is added after KL/QEC
+  and history records `state` / `state_lambda`.
+- **Tests.** `tests/test_state_distillation.py` covers the seven design
+  properties (alignment, mask, padding, no-future-info, student-only
+  gradients, frozen teacher, λ=0 exactness) plus the hook and warmup.
+  Full suite **500 passed, 2 skipped**; Ruff clean.
+- **Preregistered pair.** A = b12 control; B = A + λ_state 0.05 at layer 14,
+  warmup 200. Accept only if both 50-utt splits beat 15.148/18.977 with loops
+  not increased. Docs: `streaming_state_distillation_results.md`,
+  `next_experiment_plan.md` (2026-12-01 section).
