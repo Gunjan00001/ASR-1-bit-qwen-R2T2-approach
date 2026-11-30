@@ -25,6 +25,10 @@ venv/
 *.bin
 *.log
 
+# Graphify (keep outputs, skip local cache)
+graphify-out/cache/
+graphify-out/.graphify_python
+
 # OS / editors
 .DS_Store
 Thumbs.db
