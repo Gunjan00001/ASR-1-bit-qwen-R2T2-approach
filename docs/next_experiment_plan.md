@@ -330,3 +330,11 @@ under the dual constraints of preserving the committed baseline and the storage
 win. Do not run the 100-utterance confirmation or promote the packed checkpoint.
 The next decision is a design choice: retain fp32 shadows (no storage win),
 re-baseline fixed-code `Q` inference for both paths (new semantics), or stop.
+
+## 2026-12-01 — note: the state-distillation matrix is already complete
+
+The design was implemented and run on the `state-distill` branch before this
+branch's results doc was written (`2a84979`/`a598909`/`2ad11ab`). See
+`docs/streaming_state_distillation_results.md` (now on this branch) and
+`artifacts/stage1/streaming_sd_*.json`. Verdict: clean-only gain, `other` ties
+at 100 utts — **NO-GO**. No new run was launched.

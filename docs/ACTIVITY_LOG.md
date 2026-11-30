@@ -1217,3 +1217,23 @@ Tagged `0.2.50`. The sweep jobs `11891`–`11893` finished; no new runs launched
   `artifacts/stage1/EXCLUDED_LARGE_FILES.json`. Committed as `75e6513`
   (large evidence untracked, hashes recorded). Central logs:
   `logs/qwen-asr/`.
+
+## 2026-12-01 (correction) — state distillation was already complete on `state-distill`
+
+Before launching the newly implemented pair, history inspection found the
+`state-distill` branch with the full pre-registered matrix already run
+(`2a84979` code + 23 tests; `a598909` arms B–G; `76e3c5d` sweeps; `2ad11ab`
+results; `22c0d53` CSVs). The results doc on the current branch wrongly said
+"NOT STARTED" because the branch was never merged.
+
+- **Existing result:** arm F (λ=0.05, layer 20) improves clean
+  (15.15→14.62 at 50 utts; 15.75→14.98 at 100) but the `other` gain does not
+  replicate (18.98→18.18 at 50; 19.99→20.05 at 100, Δ +0.06, CI includes
+  zero). Every other arm trades the splits. **NO-GO** under the both-splits
+  rule; the gate is far away.
+- **Action:** the duplicate 2026-12-01 implementation was reverted
+  (`a39adc2`); its queued smoke job was cancelled (`qdel 17142`); no GPU run
+  was launched twice. The authoritative docs/artifacts were copied onto this
+  branch from `state-distill` and the CSV ledger now carries the F rows.
+- **Lesson recorded:** check `git branch -a` history for a completed
+  experiment before re-implementing a design that says "NOT STARTED".
