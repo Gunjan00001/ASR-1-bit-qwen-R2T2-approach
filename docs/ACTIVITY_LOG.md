@@ -1253,3 +1253,15 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
 - **Remaining direction (not launched):** prefix-state supervision, a different
   precision/activation recipe, or full-split evaluation for publication. The
   line is closed on measured evidence; no further candidate arm is planned.
+
+## 2026-12-01 — branch pushed; activation-INT8 arm preregistered and launched
+
+- **Durability (D):** `quant-methods` pushed to `origin` at `0c85495` (explicit
+  user approval; the standing no-push rule was lifted for this step). The
+  `state-distill` results are already on the remote at `22c0d53`.
+- **Last precision axis (B):** added `--activation-quant` to
+  `scripts/eval_streaming.py` (checkpoint does not carry the runtime flag) and
+  recorded it in the result JSON. Preregistered in
+  `docs/next_experiment_plan.md`: b12 recipe + `--activation-quant 1`, single
+  variable, reject if either split is worse. Training job **17143**; sweep
+  `scripts/eval_activation_quant.pbs`. Prior is negative given 2-bit/int4/PTQ.

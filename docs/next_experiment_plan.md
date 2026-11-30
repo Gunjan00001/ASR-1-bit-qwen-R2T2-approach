@@ -338,3 +338,24 @@ branch's results doc was written (`2a84979`/`a598909`/`2ad11ab`). See
 `docs/streaming_state_distillation_results.md` (now on this branch) and
 `artifacts/stage1/streaming_sd_*.json`. Verdict: clean-only gain, `other` ties
 at 100 utts — **NO-GO**. No new run was launched.
+
+## 2026-12-01 — activation INT8 arm (last untested precision axis)
+
+**Hypothesis.** Per-token absmax INT8 activation quantization on top of ternary
+weights may reduce weight/activation covariance and recover some accuracy, or
+it may compound the measured quantization damage. The axis is implemented and
+unit-tested but has never been measured at scale.
+
+**Single variable.** `--activation-quant`: **0** (b12 control, already measured)
+versus **1**. Everything else is the b12 recipe from `b12/step1600`: 2 000
+steps, `lr 2.5e-6` cosine, 40-step delay, frozen teacher KL 0.05, 6 000 aligned,
+mix 0.5, checkpoints every 400.
+
+**Accept.** Both 50-utt splits strictly below 15.148/18.977, loops not
+increased, stable training. **Reject** if either split is worse or the model
+does not train. Prior: negative (every added precision constraint so far —
+2-bit, int4, PTQ — has hurt).
+
+**Measurement.** `eval_streaming.py --activation-quant 1` (flag added
+2026-12-01; the checkpoint does not carry the runtime flag, so the evaluator
+must be told). Official 50-utt sweep at steps 1200/1600/2000.

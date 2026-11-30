@@ -33,7 +33,7 @@ from asr1bit.ptq.inference import load_ptq_plan, replace_ptq_layers
 from asr1bit.qwen import backends
 from asr1bit.qwen.stream import LSPState
 from asr1bit.replace import apply_layer_policy, apply_mixed_precision
-from asr1bit.train.qat import set_qat_alpha
+from asr1bit.train.qat import set_activation_quant, set_qat_alpha
 
 
 def _sha256_file(path: str | Path) -> str:
@@ -81,6 +81,11 @@ def parse_args() -> argparse.Namespace:
              "effective Q in memory before evaluation. Not a default behavior.",
     )
     p.add_argument("--policy", default="decoder_attn_ffn")
+    p.add_argument(
+        "--activation-quant", type=int, default=0,
+        help="1 = enable per-token absmax INT8 activation quantization on every "
+             "BitLinear layer (must match the checkpoint's training config).",
+    )
     p.add_argument(
         "--fp16-layers-file", default=None,
         help="JSON list (or one-per-line text) of decoder projections kept at "
@@ -233,6 +238,11 @@ def main() -> int:
                     flush=True,
                 )
     model.to(args.device)
+    if args.activation_quant:
+        if args.ptq_plan:
+            raise ValueError("--activation-quant applies to BitLinear checkpoints, not PTQ")
+        quantized = set_activation_quant(model, True)
+        print(f"activation quantization ON for {quantized} BitLinear layers", flush=True)
 
     exclude_ids: set[str] = set()
     if args.exclude_manifest is not None:
@@ -272,6 +282,7 @@ def main() -> int:
         "unfixed_token_num": args.unfixed_token_num,
         "device": args.device,
         "policy": policy,
+        "activation_quant": bool(args.activation_quant),
         "max_new_tokens": args.max_new_tokens,
         "materialize_effective": bool(args.materialize_effective),
         "streaming_backend": "transformers/portable ChunkedStreamer",
