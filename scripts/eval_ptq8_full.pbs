@@ -1,0 +1,23 @@
+#!/bin/bash
+#PBS -N asr1bit-ptq8-full
+#PBS -q gpu
+#PBS -l select=1:ncpus=4:ngpus=1:mem=64gb
+#PBS -l walltime=08:00:00
+#PBS -j oe
+# R4: full-split C evaluation of the best point (PTQ-8bit, 1000 ms).
+set -u; unset CUDA_VISIBLE_DEVICES
+ROOT="/home/jiit_992401210050/Desktop/ASR 1bit qwen"; cd "$ROOT" || exit 1
+export PYTHONPATH="$ROOT/src" TOKENIZERS_PARALLELISM=false HF_HOME=/tmp/asr1bit/hf
+PY=/home/jiit_992401210050/miniconda3/bin/python; LOG=artifacts/stage3/eval_ptq8_full.log
+PICK=$(bash scripts/pick_gpu_wait.sh 45000 "${PICK_WAIT_MIN:-120}") || exit 0
+export CUDA_VISIBLE_DEVICES="${EVAL_GPU:-$PICK}"
+for pair in "clean 2620" "other 2939"; do
+  set -- $pair; SPLIT=$1; N=$2
+  echo "=== full $SPLIT n=$N @1000ms ===" | tee -a "$LOG"
+  "$PY" scripts/eval_streaming.py --model Qwen/Qwen3-ASR-1.7B \
+    --ptq-plan artifacts/stage1/ptq_diag8_plan.json --ptq-target-bits 8.0 \
+    --ptq-granularity per_channel --chunk-ms 1000 --n "$N" --config "$SPLIT" \
+    --max-new-tokens 32 --unfixed-token-num 5 --lsp-margin-words 3 --lsp-truncate-loops 1 \
+    --out "artifacts/stage1/streaming_ptq8_full_${SPLIT}.json" 2>&1 | tee -a "$LOG"
+  [ "${PIPESTATUS[0]}" -ne 0 ] && exit 3
+done
