@@ -1360,3 +1360,9 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   reference level. **Full runs launched:** `17420` (asym 2 000) and `17421`
   (iterative 2 000); ETA ≈ 5–6 h each including in-loop evals. Eval `17417`
   (full other @1000) still running.
+
+- **R4 closed (23:37).** Full-split PTQ-8 @1000 ms: **clean 1.997 WER /
+  0.616 CER (2 620 utts), other 4.144 WER / 1.626 CER (2 939 utts)** —
+  `artifacts/stage1/streaming_ptq8_full_{clean,other}.json`. The 8-bit point is
+  fp16-class at both splits; at ~3.29 GB it is a packaging/serving result, not
+  a compression result.

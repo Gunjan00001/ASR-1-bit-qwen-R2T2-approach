@@ -72,7 +72,8 @@ canonical artifact or checkpoint.
 | PTQ 8-bit @2000 (n=50) | 1.17 | 3.41 | ~3.29 GB | 0.29 |
 | fp16 @320 (n=50) | 1.48 | 4.66 | ~3.4 GB | — |
 | fp16 @1000 (n=50) | 1.06 | 3.64 | ~3.4 GB | — |
-| **PTQ 8-bit @1000, full clean** | **2.00** | running | ~3.29 GB | 0.35 |
+| **PTQ 8-bit @1000, full clean** | **2.00** | — | ~3.29 GB | 0.35 |
+| **PTQ 8-bit @1000, full other** | — | **4.14** | ~3.29 GB | 0.35 |
 
 - 8-bit PTQ is **lossless vs fp16** at 320 ms (1.48/4.55 vs 1.48/4.66) and fast
   (cached dequantization). 1000 ms beats 320 ms on both splits; 2000 ms is worse
@@ -80,7 +81,8 @@ canonical artifact or checkpoint.
 - Group-32 4-bit collapses (35.59/45.68, 171/124 loop truncations): the
   storage→WER frontier is a cliff — ternary 2.23 GB/15 WER, 8-bit 3.29 GB/~2
   WER, nothing viable between.
-- Full-split `other` @1000 is the last pending number.
+- Full-split `other` @1000 measured: **4.14 WER / 1.63 CER** (2 939 utts) — the
+  R4 frontier point is 1.997 / 4.144 at 1000 ms, fp16-class on both splits.
 
 ## 2026-12-01 — R5–R9 opened (quantizer geometry, objective, coverage, edge)
 
