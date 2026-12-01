@@ -1311,3 +1311,19 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   (the earlier run finished clean, 1.997 WER / 0.616 CER on 2 620 utts, then
   stopped). Added a `SPLITS` selector to `scripts/eval_ptq8_full.pbs` and
   submitted job `17382` for `SPLITS=other` only (2 939 utts).
+
+## 2026-12-01 — R5 quantizer arms: code, tests, prereg, pilots
+
+- **Implementation.** `quantize_ternary_asymmetric` (per-group mean offset,
+  `gamma*q + mu`) and `iterative_ternary_scale` (least-squares alternating
+  ternary fitting) in `src/asr1bit/quant.py`; `--ternary-offset` and
+  `--ternary-init` plumbed through `BitLinear`, `replace.py`, the trainer and
+  the evaluator. Default path unchanged. 13 new tests
+  (`tests/test_ternary_offset.py`); suite 534 passed, ruff clean.
+- **Preregistration.** `docs/r5_quantizer_arms.md`; launcher
+  `scripts/qat_stream_r5.pbs` (`ARM=control|asym|iterative`).
+- **Pilots queued:** `17384` (asym) and `17385` (iterative), 100 steps with
+  `ABORT_MAX_GRAD=1000`. Full runs only after the pilot logs are clean.
+- **Eval retry:** the earlier `asr1bit-ptq8-full` job **never ran** — PBS
+  rejected it (`Insufficient ncpus`, R:4 A:1); the 18:28 log tail was the
+  clean-half of an earlier attempt. Resubmitted as `17386` (`SPLITS=other`).
