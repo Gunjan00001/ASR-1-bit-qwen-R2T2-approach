@@ -67,17 +67,28 @@ class PTQLinear(nn.Module):
             self.register_parameter("bias", nn.Parameter(bias.detach().clone(), requires_grad=False))
         self._refresh()
 
+    def _dequantize(self) -> torch.Tensor:
+        """Dequantize stored codes; per-group codes are reshaped back first."""
+        codes = self.codes.to(self.scale.dtype)
+        if self.granularity == "per_group":
+            if not self.group_size:
+                raise ValueError("per_group PTQ requires a group size")
+            groups = codes.numel() // int(self.group_size)
+            values = (
+                codes.reshape(groups, int(self.group_size)) - self.zero_point
+            ) * self.scale
+            return values.reshape(self.weight_shape)
+        return (codes - self.zero_point) * self.scale
+
     def _refresh(self) -> None:
-        values = (self.codes.to(self.scale.dtype) - self.zero_point) * self.scale
-        self._dequantized = values.reshape(self.weight_shape)
+        self._dequantized = self._dequantize()
 
     @property
     def dequantized(self) -> torch.Tensor:
         return self._dequantized
 
     def assert_consistency(self) -> None:
-        expected = (self.codes.to(self.scale.dtype) - self.zero_point) * self.scale
-        expected = expected.reshape(self.weight_shape)
+        expected = self._dequantize().reshape(self.weight_shape)
         if not torch.equal(self._dequantized, expected):
             raise AssertionError("PTQ cache differs from its stored codes/scales")
 

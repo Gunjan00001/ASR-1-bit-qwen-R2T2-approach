@@ -122,3 +122,23 @@ def test_load_ptq_plan_selects_target_and_rejects_missing(tmp_path):
     assert load_ptq_plan(path, 4.0) == {"a": 4, "b": 4}
     with pytest.raises(KeyError):
         load_ptq_plan(path, 3.0)
+
+
+def test_per_group_dequantizes_with_group_scales() -> None:
+    torch.manual_seed(0)
+    linear = torch.nn.Linear(64, 32, bias=True)
+    layer = PTQLinear.from_linear(
+        linear, bits=4, granularity="per_group", group_size=32
+    )
+    layer.assert_consistency()
+    assert layer.scale.numel() == (64 * 32) // 32
+    x = torch.randn(5, 64)
+    assert layer(x).shape == linear(x).shape
+
+    eight = PTQLinear.from_linear(
+        linear, bits=8, granularity="per_group", group_size=32
+    )
+    eight.assert_consistency()
+    x = torch.randn(7, 64)
+    rel = (eight(x) - linear(x)).norm() / linear(x).norm()
+    assert rel.item() < 0.02
