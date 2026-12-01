@@ -1,0 +1,63 @@
+#!/bin/bash
+#PBS -N asr1bit-r5eval
+#PBS -q gpu
+#PBS -l select=1:ncpus=4:ngpus=1:mem=64gb
+#PBS -l walltime=06:00:00
+#PBS -j oe
+#
+# R5 official state sweep (docs/r5_quantizer_arms.md).
+# Evaluates the selected checkpoints of an R5 arm with the SAME quantizer flags
+# the checkpoint was trained with (the checkpoint does not carry them).
+#
+#   qsub -v ARM=asym,STEPS=2000,STATES=1200,1600,2000,SPLITS=clean,other scripts/eval_r5.pbs
+#
+# Outputs: artifacts/stage1/streaming_r5_<arm>_s<steps>_step<state>_<split>.json
+
+set -u
+unset CUDA_VISIBLE_DEVICES
+
+ARM="${ARM:-asym}"
+STEPS="${STEPS:-2000}"
+STATES="${STATES:-1200,1600,2000}"
+SPLITS="${SPLITS:-clean,other}"
+
+case "$ARM" in
+  control)   ARM_FLAGS=() ;;
+  asym)      ARM_FLAGS=(--ternary-offset 1) ;;
+  iterative) ARM_FLAGS=(--ternary-init iterative) ;;
+  *) echo "unknown ARM=$ARM (control|asym|iterative)" >&2; exit 2 ;;
+esac
+
+ROOT="/home/jiit_992401210050/Desktop/ASR 1bit qwen"
+cd "$ROOT" || exit 1
+export PYTHONPATH="$ROOT/src" TOKENIZERS_PARALLELISM=false HF_HOME=/tmp/asr1bit/hf
+PY=/home/jiit_992401210050/miniconda3/bin/python
+TAG="r5_${ARM}_s${STEPS}"
+CKPT_DIR="data/checkpoints/qat_stream_${TAG}"
+LOG="artifacts/stage3/eval_${TAG}.log"
+
+if [ -d /tmp/asr1bit/models/Qwen3-ASR-1.7B ]; then
+  MODEL=/tmp/asr1bit/models/Qwen3-ASR-1.7B
+else
+  MODEL=Qwen/Qwen3-ASR-1.7B
+fi
+
+PICK=$(bash scripts/pick_gpu_wait.sh 45000 "${PICK_WAIT_MIN:-120}") || exit 0
+export CUDA_VISIBLE_DEVICES="${EVAL_GPU:-$PICK}"
+
+IFS=',' read -r -a STATE_LIST <<< "$STATES"
+IFS=',' read -r -a SPLIT_LIST <<< "$SPLITS"
+for STATE in "${STATE_LIST[@]}"; do
+  CKPT="$CKPT_DIR/step${STATE}.pt"
+  if [ ! -f "$CKPT" ]; then echo "skip: $CKPT missing" | tee -a "$LOG"; continue; fi
+  for SPLIT in "${SPLIT_LIST[@]}"; do
+    echo "=== $TAG step$STATE $SPLIT @320ms ===" | tee -a "$LOG"
+    "$PY" scripts/eval_streaming.py --model "$MODEL" \
+      --checkpoint "$CKPT" --policy decoder_attn_ffn --bit-width 1.58 \
+      --chunk-ms 320 --n 50 --config "$SPLIT" \
+      --max-new-tokens 32 --unfixed-token-num 5 --lsp-margin-words 3 --lsp-truncate-loops 1 \
+      "${ARM_FLAGS[@]}" \
+      --out "artifacts/stage1/streaming_${TAG}_step${STATE}_${SPLIT}.json" 2>&1 | tee -a "$LOG"
+    [ "${PIPESTATUS[0]}" -ne 0 ] && exit 3
+  done
+done
