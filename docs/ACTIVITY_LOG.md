@@ -1294,3 +1294,20 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
 - R0 starts with the two cheap decisive evals (PTQ 8-bit; 0.6B best states),
   then R1 recipe sweeps, R2 group-scale PTQ, R3 training-side on signal, R4
   full-split confirmation.
+
+## 2026-12-01 — Branch consolidation + graphify + R4 launch
+
+- **Branch consolidation.** Merged `state-distill` (`ce14c79`) and
+  `bonsai-quant` (`c5053e7`) with `--no-ff` so their unique code/tests/results
+  are reachable from `quant-methods`; deleted the fully-contained
+  `next-experiments`, `quant-recovery`, `stage-1` and remote-only `stage-0`
+  (local + GitHub). Ledger: `docs/BRANCH_LEDGER.md`. Legacy next-experiments
+  CSV archived at `docs/archive/experiment_results_next_experiments_2026-10.csv`.
+  Result: two branches (`main`, `quant-methods`); tests 521 passed, ruff clean.
+- **Graphify.** Re-extracted the code graph (3 251 nodes / 6 488 edges / 189
+  communities); committed `graphify-out/{GRAPH_REPORT.md,graph.json,graph.html}`
+  and ignored caches/internals.
+- **R4 launch.** The full-split `other` @1000 ms PTQ-8bit eval had no artifact
+  (the earlier run finished clean, 1.997 WER / 0.616 CER on 2 620 utts, then
+  stopped). Added a `SPLITS` selector to `scripts/eval_ptq8_full.pbs` and
+  submitted job `17382` for `SPLITS=other` only (2 939 utts).

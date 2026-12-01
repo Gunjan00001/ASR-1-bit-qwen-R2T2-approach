@@ -11,8 +11,10 @@ export PYTHONPATH="$ROOT/src" TOKENIZERS_PARALLELISM=false HF_HOME=/tmp/asr1bit/
 PY=/home/jiit_992401210050/miniconda3/bin/python; LOG=artifacts/stage3/eval_ptq8_full.log
 PICK=$(bash scripts/pick_gpu_wait.sh 45000 "${PICK_WAIT_MIN:-120}") || exit 0
 export CUDA_VISIBLE_DEVICES="${EVAL_GPU:-$PICK}"
+SPLITS="${SPLITS:-clean other}"
 for pair in "clean 2620" "other 2939"; do
   set -- $pair; SPLIT=$1; N=$2
+  case " $SPLITS " in *" $SPLIT "*) ;; *) continue ;; esac
   echo "=== full $SPLIT n=$N @1000ms ===" | tee -a "$LOG"
   "$PY" scripts/eval_streaming.py --model Qwen/Qwen3-ASR-1.7B \
     --ptq-plan artifacts/stage1/ptq_diag8_plan.json --ptq-target-bits 8.0 \
