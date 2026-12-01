@@ -23,6 +23,12 @@ ancestors of `quant-methods` (verified with `git merge-base --is-ancestor`).
 Experiment outcomes are unchanged: state distillation is NO-GO and the bonsai
 rotation direction stays closed; the merges preserve provenance, not promotions.
 
+## Retained (separate, unrelated history — cannot be merged)
+
+| branch | why kept |
+|---|---|
+| `wav2vec2-stateful-streaming` (remote only) | different root commit (`2ce29d4`), no merge base with `quant-methods`; a separate wav2vec2 streaming project pushed into this repo. Kept as the head of that line. |
+
 ## Deleted (fully contained: zero unique commits)
 
 | branch | tip (ancestor of `quant-methods`) | why safe |
@@ -31,6 +37,7 @@ rotation direction stays closed; the merges preserve provenance, not promotions.
 | `quant-recovery` | `742b5d1` | 0 commits not already reachable |
 | `stage-1` | `bdcf58a` | 0 commits not already reachable |
 | `stage-0` (remote only) | `a79a1ef` | 0 commits not already reachable |
+| `wav2vec2-streaming-final` (remote only) | `f4b5327` (48 commits) | fully contained in `wav2vec2-stateful-streaming` (which adds 2) |
 
 A branch name is a pointer; deleting these pointers removes no history. All
 their commits stay in `git log quant-methods`.
