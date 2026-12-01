@@ -134,6 +134,16 @@ def parse_args() -> argparse.Namespace:
         help="Absolute fp-only delay in steps; overrides --alpha-warmup-frac. "
              "The b12 recipe's 2%% fraction is exactly 40 steps at 2 000 total.",
     )
+    p.add_argument(
+        "--ternary-offset", type=int, default=0,
+        help="R5a: 1 = asymmetric ternary, dequantize gamma*q + mu with the "
+             "per-group mean mu (PT2-LLM-style). 0 = the symmetric baseline.",
+    )
+    p.add_argument(
+        "--ternary-init", choices=("meanabs", "iterative"), default="meanabs",
+        help="R5b: starting ternary grid. 'iterative' solves the least-squares "
+             "step by alternating assignment/update instead of one-shot mean|W|.",
+    )
     p.add_argument("--distill-weight", type=float, default=0.0,
                    help="Weight of self-distillation KL (teacher = same shadows at alpha=0).")
     p.add_argument("--distill-temp", type=float, default=2.0, help="Distillation temperature.")
@@ -389,6 +399,8 @@ def main() -> int:
             group_size=group_size,
             learnable_scale=bool(args.learnable_scale),
             stochastic=bool(args.quant_stochastic),
+            ternary_offset=bool(args.ternary_offset),
+            ternary_init=args.ternary_init,
         )
     else:
         apply_layer_policy(
@@ -398,6 +410,8 @@ def main() -> int:
             group_size=group_size,
             learnable_scale=bool(args.learnable_scale),
             stochastic=bool(args.quant_stochastic),
+            ternary_offset=bool(args.ternary_offset),
+            ternary_init=args.ternary_init,
         )
 # Replace the chosen projections with quantized layers. The policy decides
 # *which* matrices (attention only / +FFN / all), the bit width decides how

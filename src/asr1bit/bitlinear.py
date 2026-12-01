@@ -22,11 +22,16 @@ from asr1bit.quant import (
     canonical_ternary_codes,
     canonical_ternary_scale,
     dequantize_weights,
+    expand_group_offset,
+    iterative_ternary_scale,
     quantize_2bit,
     quantize_binary,
     quantize_int4,
     quantize_ternary,
+    quantize_ternary_asymmetric,
 )
+
+_TERNARY_INITS = ("meanabs", "iterative")
 
 _TERNARY_WIDTHS = (1.58, "ternary")
 _TWO_BIT_WIDTHS = (2.0, "2bit")
@@ -58,6 +63,8 @@ class BitLinear(nn.Module):
         bias: bool = False,
         learnable_scale: bool = False,
         stochastic: bool = False,
+        ternary_offset: bool = False,
+        ternary_init: str = "meanabs",
     ):
         super().__init__()
         self.in_features = in_features
@@ -67,6 +74,15 @@ class BitLinear(nn.Module):
         self.group_size = group_size
         self.learnable_scale = learnable_scale
         self.stochastic = stochastic
+        # R5 quantizer variants (ternary only). ``ternary_offset`` dequantizes
+        # gamma*q + mu with the per-group mean mu; ``ternary_init`` selects the
+        # starting grid (one-shot mean|W| or iterative ternary fitting).
+        self.ternary_offset = ternary_offset
+        if ternary_init not in _TERNARY_INITS:
+            raise ValueError(
+                f"ternary_init must be one of {_TERNARY_INITS}, got {ternary_init!r}"
+            )
+        self.ternary_init = ternary_init
         # Progressive QAT ramp: 0 = full precision, 1 = fully quantized.
         self.alpha = 1.0
         self.weight = nn.Parameter(torch.empty(out_features, in_features))
@@ -123,6 +139,10 @@ class BitLinear(nn.Module):
                         * weight.reshape(-1, self.group_size).abs().mean(dim=1, keepdim=True)
                         / (7.0 ** 0.5)
                     )
+            elif self.bit_width in _TERNARY_WIDTHS and self.ternary_init == "iterative":
+                value = iterative_ternary_scale(weight, self.group_size)
+                if self.group_size is not None:
+                    value = value.reshape(-1, 1)
             elif self.group_size is None:
                 value = weight.abs().mean().reshape(())
             else:
@@ -133,7 +153,12 @@ class BitLinear(nn.Module):
         if self.learnable_scale:
             gamma = self.gamma()
             round_stochastic = self.stochastic and self.training
-            if self.bit_width in _TERNARY_WIDTHS:
+            offset = None
+            if self.bit_width in _TERNARY_WIDTHS and self.ternary_offset:
+                qw, _, offset = quantize_ternary_asymmetric(
+                    self.weight, self.group_size, gamma=gamma.detach(), stochastic=round_stochastic
+                )
+            elif self.bit_width in _TERNARY_WIDTHS:
                 qw, _ = quantize_ternary(
                     self.weight, self.group_size, gamma=gamma.detach(), stochastic=round_stochastic
                 )
@@ -144,9 +169,18 @@ class BitLinear(nn.Module):
             else:
                 qw, _ = quantize_binary(self.weight, self.group_size, stochastic=round_stochastic)
             dequantized = dequantize_weights(qw, gamma, self.group_size)
+            if offset is not None:
+                dequantized = dequantized + expand_group_offset(
+                    offset, self.weight, self.group_size
+                )
         else:
             round_stochastic = self.stochastic and self.training
-            if self.bit_width in _TERNARY_WIDTHS:
+            offset = None
+            if self.bit_width in _TERNARY_WIDTHS and self.ternary_offset:
+                qw, scale, offset = quantize_ternary_asymmetric(
+                    self.weight, self.group_size, stochastic=round_stochastic
+                )
+            elif self.bit_width in _TERNARY_WIDTHS:
                 qw, scale = quantize_ternary(self.weight, self.group_size, stochastic=round_stochastic)
             elif self.bit_width in _TWO_BIT_WIDTHS:
                 qw, scale = quantize_2bit(self.weight, self.group_size)
@@ -155,6 +189,10 @@ class BitLinear(nn.Module):
             else:
                 qw, scale = quantize_binary(self.weight, self.group_size, stochastic=round_stochastic)
             dequantized = dequantize_weights(qw, scale, self.group_size)
+            if offset is not None:
+                dequantized = dequantized + expand_group_offset(
+                    offset, self.weight, self.group_size
+                )
         # Progressive ramp: alpha=0 is full precision, alpha=1 fully quantized.
         blended = (1.0 - self.alpha) * self.weight + self.alpha * dequantized
         # STE: forward uses the blended value, gradient flows to the shadow.
@@ -195,7 +233,8 @@ class BitLinear(nn.Module):
         return (
             f"in_features={self.in_features}, out_features={self.out_features}, "
             f"bit_width={self.bit_width}, quantize_activations={self.quantize_activations}, "
-            f"group_size={self.group_size}, learnable_scale={self.learnable_scale}"
+            f"group_size={self.group_size}, learnable_scale={self.learnable_scale}, "
+            f"ternary_offset={self.ternary_offset}, ternary_init={self.ternary_init}"
         )
 
 

@@ -96,6 +96,16 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--group-size", type=int, default=0,
                    help="0 = per-tensor; must match the checkpoint's training layout.")
     p.add_argument(
+        "--ternary-offset", type=int, default=0,
+        help="R5a: 1 = asymmetric ternary (gamma*q + mu, per-group mean). "
+             "Must match the checkpoint's training configuration.",
+    )
+    p.add_argument(
+        "--ternary-init", choices=("meanabs", "iterative"), default="meanabs",
+        help="R5b: ternary grid initialization used by the checkpoint. It only "
+             "sets the starting scale; inference uses the restored scale.",
+    )
+    p.add_argument(
         "--ptq-plan", default=None,
         help="Fixed-code PTQ allocation_plans.json. This path replaces decoder "
              "linears with PTQLinear and uses stored codes/scales; it does not "
@@ -220,10 +230,14 @@ def main() -> int:
                 apply_mixed_precision(
                     model, set(fp16_layers), bit_width=args.bit_width,
                     group_size=args.group_size or None, learnable_scale=True,
+                    ternary_offset=bool(args.ternary_offset),
+                    ternary_init=args.ternary_init,
                 )
             else:
                 apply_layer_policy(model, args.policy, bit_width=args.bit_width,
-                                   group_size=args.group_size or None, learnable_scale=True)
+                                   group_size=args.group_size or None, learnable_scale=True,
+                                   ternary_offset=bool(args.ternary_offset),
+                                   ternary_init=args.ternary_init)
             policy = "mixed" if fp16_layers else args.policy
             if args.checkpoint:
                 step = load_checkpoint(args.checkpoint, model)
@@ -284,6 +298,8 @@ def main() -> int:
         "policy": policy,
         "learnable_scale": True,
         "dataset": "openslr/librispeech_asr",
+        "ternary_offset": bool(args.ternary_offset),
+        "ternary_init": args.ternary_init,
         "activation_quant": bool(args.activation_quant),
         "max_new_tokens": args.max_new_tokens,
         "materialize_effective": bool(args.materialize_effective),

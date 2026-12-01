@@ -208,6 +208,103 @@ def quantize_ternary(
     return q.reshape(original_shape), gamma_eff
 
 
+def iterative_ternary_scale(
+    weight: torch.Tensor,
+    group_size: int | None = None,
+    iterations: int = 8,
+) -> torch.Tensor:
+    """Optimal symmetric ternary scale by iterative fitting (R5b).
+
+    The ``mean|W|`` initialization is a one-shot estimate. The least-squares
+    optimal ternary step for a fixed assignment solves
+    ``gamma = sum(|W| for |W| > gamma/2) / count``; alternating that update
+    with the reassignment converges in a few iterations (the same
+    "iterative ternary fitting" idea used by PT2-LLM). Storage, codes and the
+    dequantization contract are unchanged — only the starting/effective grid
+    used by the quantizer differs.
+
+    Returns the scale with the same shape contract as :func:`quantize_ternary`
+    (scalar for per-tensor, ``(num_groups, 1)`` for group-wise).
+    """
+    grouped, _ = _group_view(weight, group_size)
+    tiny = torch.finfo(weight.dtype).tiny
+    gamma = grouped.abs().mean(dim=1, keepdim=True).to(weight.dtype).clamp(min=tiny)
+    magnitude = grouped.abs()
+    for _ in range(max(1, int(iterations))):
+        mask = magnitude > (gamma / 2)
+        numerator = (magnitude * mask).sum(dim=1, keepdim=True)
+        denominator = mask.sum(dim=1, keepdim=True).clamp(min=1)
+        gamma = (numerator / denominator).to(weight.dtype).clamp(min=tiny)
+    if group_size is None:
+        return gamma.reshape(())
+    return gamma
+
+
+def quantize_ternary_asymmetric(
+    weight: torch.Tensor,
+    group_size: int | None = None,
+    gamma: torch.Tensor | None = None,
+    stochastic: bool = False,
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Asymmetric ternary (R5a): center each group by its mean, then quantize.
+
+    LLM weight matrices are not always zero-mean (PT2-LLM, arXiv 2510.03267).
+    Forcing a symmetric ``{-1, 0, +1}`` grid across a biased group wastes
+    representational range. Here ``mu`` is the per-group mean and
+
+        ``W ~= gamma * q + mu``,  ``q = RoundClip((W - mu) / gamma, -1, 1)``.
+
+    ``mu`` is derived from the current weight (detached, not a trained
+    parameter): the dequantization offset is deterministic, so a checkpoint can
+    reproduce it without extra state. Codes remain ``{-1,0,+1}``; only the
+    per-group offset is added to the dequantized value.
+
+    Returns ``(q, gamma, mu)`` with the code/scale shape contract of
+    :func:`quantize_ternary`; ``mu`` is scalar for per-tensor and
+    ``(num_groups, 1)`` for group-wise.
+    """
+    original_shape = weight.shape
+    grouped, _ = _group_view(weight, group_size)
+    mu = grouped.mean(dim=1, keepdim=True).to(weight.dtype)
+    centered = grouped - mu
+    if gamma is None:
+        gamma_eff = centered.abs().mean(dim=1, keepdim=True).to(weight.dtype)
+    else:
+        gamma_eff = gamma.to(device=grouped.device, dtype=weight.dtype).reshape(-1, 1)
+        if gamma_eff.shape[0] != grouped.shape[0]:
+            raise ValueError(
+                f"gamma has {gamma_eff.shape[0]} scales but weight has {grouped.shape[0]} groups"
+            )
+    scaled = centered / gamma_eff.clamp(min=torch.finfo(weight.dtype).tiny)
+    if stochastic:
+        floor = torch.floor(scaled)
+        fraction = scaled - floor
+        q = floor + (torch.rand_like(scaled) < fraction).to(weight.dtype)
+        q = torch.clamp(q, -1.0, 1.0)
+    else:
+        q = torch.clamp(torch.round(scaled), -1.0, 1.0)
+    q = torch.where(gamma_eff == 0, torch.zeros_like(q), q).to(weight.dtype)
+    q = q.reshape(original_shape)
+    if group_size is None:
+        return q, gamma_eff.reshape(()), mu.reshape(())
+    return q, gamma_eff, mu
+
+
+def expand_group_offset(
+    offset: torch.Tensor,
+    weight: torch.Tensor,
+    group_size: int | None = None,
+) -> torch.Tensor:
+    """Broadcast a group offset back to the weight shape for dequantization."""
+    grouped, _ = _group_view(weight, group_size)
+    expanded = offset.to(device=weight.device, dtype=weight.dtype).reshape(-1, 1)
+    if expanded.shape[0] != grouped.shape[0]:
+        raise ValueError(
+            f"offset has {expanded.shape[0]} groups but weight has {grouped.shape[0]}"
+        )
+    return expanded.expand_as(grouped).reshape(weight.shape)
+
+
 def canonical_ternary_scale(
     log_scale: torch.Tensor,
     *,

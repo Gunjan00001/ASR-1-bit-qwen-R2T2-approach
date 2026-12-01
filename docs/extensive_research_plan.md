@@ -81,3 +81,29 @@ canonical artifact or checkpoint.
   storage→WER frontier is a cliff — ternary 2.23 GB/15 WER, 8-bit 3.29 GB/~2
   WER, nothing viable between.
 - Full-split `other` @1000 is the last pending number.
+
+## 2026-12-01 — R5–R9 opened (quantizer geometry, objective, coverage, edge)
+
+R0–R4 are measured/closed. The consolidation's own conclusion — "what remains
+is a different quantizer/architecture, not another allocation" — plus one
+untested objective and the unstarted edge track define the next plan. Literature
+review: PT2-LLM (asymmetric ternary + iterative fitting, arXiv 2510.03267),
+InterSpeech 2025 ultra-low-bit PTQ (k-means grids + outlier retention),
+VibeVoice-ASR-BitNet (ternary LM + INT8 encoder + ggml SIMD, RTF < 1 on CPU,
+arXiv 2607.21075).
+
+- **R5 (launched):** quantizer geometry — R5a asymmetric ternary (per-group
+  mean offset), R5b iterative least-squares ternary grid. Full preregistration:
+  [`docs/r5_quantizer_arms.md`](r5_quantizer_arms.md); launcher
+  `scripts/qat_stream_r5.pbs`; unit tests `tests/test_ternary_offset.py`.
+- **R6 (preregistered, not launched):** prefix-state supervision — distil on the
+  student's *own generated prefixes* rather than teacher-forced positions (the
+  one objective the state-distillation study leaves untested). Target: the
+  +5.3 streaming-vs-offline gap.
+- **R7 (preregistered, not launched):** quantization coverage — extend the
+  policy to the audio encoder (ternary or INT8), the frontier axis below
+  2.23 GB. VibeVoice uses I8_S for the encoder and I2_S for the LM.
+- **R8 (preregistered, not launched):** Stage 5 edge runtime — packed-ternary
+  CPU kernels (bitnet.cpp/ggml-style maddubs) and CPU RTF at 320 ms; this is
+  where the "CPU/edge" claim is proven.
+- **R9:** full-split confirmation + write-up for any winner.

@@ -98,6 +98,8 @@ def apply_layer_policy(
     group_size: int | None = None,
     learnable_scale: bool = False,
     stochastic: bool = False,
+    ternary_offset: bool = False,
+    ternary_init: str = "meanabs",
 ) -> nn.Module:
     """Replace selected ``nn.Linear`` layers with :class:`BitLinear` in place."""
     predicate = _resolve_policy(policy)
@@ -114,6 +116,7 @@ def apply_layer_policy(
                     quantize_activations=quantize_activations,
                     group_size=group_size,
                     learnable_scale=learnable_scale, stochastic=stochastic,
+                    ternary_offset=ternary_offset, ternary_init=ternary_init,
                 ),
             )
             replaced += 1
@@ -130,6 +133,8 @@ def apply_mixed_precision(
     group_size: int | None = None,
     learnable_scale: bool = False,
     stochastic: bool = False,
+    ternary_offset: bool = False,
+    ternary_init: str = "meanabs",
 ) -> nn.Module:
     """Quantize decoder projections except ``fp16_layers``, which stay nn.Linear.
 
@@ -168,6 +173,8 @@ def apply_mixed_precision(
         group_size=group_size,
         learnable_scale=learnable_scale,
         stochastic=stochastic,
+        ternary_offset=ternary_offset,
+        ternary_init=ternary_init,
     )
     model.fp16_layers = sorted(excluded)
     return model
