@@ -25,10 +25,22 @@ the student's prefix states (logit KL, or masked hidden-state MSE with
 `--state-distill-*`), weight pre-registered at one value (λ=0.05, the
 state-distill best dose) and one layer (20).
 
-**Implementation.** Reuse `--op-rollout` batches (they already carry the
-student prefix); add `--prefix-state-weight` that runs the teacher on the same
-prefix and applies the existing `streaming_state_loss`/`distillation_loss`.
-Implementation must not change the disabled path.
+**Implementation — already in the tree.** On-policy rollout examples are
+built by replaying the official algorithm on the *student's own* prefixes
+(`src/asr1bit/train/onpolicy.py`), and are emitted with `"streaming": True`, so
+`collate` sets `state_mask` and the existing masked state loss
+(`src/asr1bit/train/state_distill.py`) applies exactly at those prefixes. R6 is
+therefore a launcher configuration, not new code:
+
+- control: `--op-rollout 1` (student rollout, `--op-distill 0`),
+  `--state-distill-weight 0`
+- candidate: same, plus `--state-distill-weight 0.05` (layer 20 default,
+  LayerNorm on) with `--frozen-teacher 1 --distill-weight 0.05`
+
+The confound to state explicitly: R6 changes the *supervision input* (aligned
+targets → student rollout) relative to b12, so the control must be the rollout
+recipe itself, not b12. Both arms share the same rollout, data and budget; the
+only difference is the state term.
 
 **Cost.** 1.7B, 2 000 steps, same launcher class as R5. ~12 h walltime.
 
