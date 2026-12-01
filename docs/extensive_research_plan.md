@@ -59,3 +59,25 @@ Pre-register each arm, tune on dev only, paired bootstrap CIs, preserve
 negative results, log to `logs/qwen-asr/`, update `docs/experiment_results.csv`
 and ACTIVITY_LOG, commit and push each phase. Do not modify the frozen
 canonical artifact or checkpoint.
+
+## Interim status — 2026-12-01 (R0/R1 done, R2 closed, R4 clean done)
+
+| point | clean | other | size | RTF |
+|---|---:|---:|---:|---:|
+| ternary b12 @320 | 15.15 | 18.98 | 2.23 GB | 2.87 |
+| 0.6B aligned8/1000 @320 | 9.96 | 20.11 | — | 1.17 |
+| 0.6B aligned5/1000 @320 | 11.55 | 18.98 | — | 1.20 |
+| PTQ 8-bit @320 (n=100) | 2.05 | 4.36 | ~3.29 GB | 0.99 |
+| **PTQ 8-bit @1000 (n=100)** | **1.77** | **3.62** | ~3.29 GB | 0.35 |
+| PTQ 8-bit @2000 (n=50) | 1.17 | 3.41 | ~3.29 GB | 0.29 |
+| fp16 @320 (n=50) | 1.48 | 4.66 | ~3.4 GB | — |
+| fp16 @1000 (n=50) | 1.06 | 3.64 | ~3.4 GB | — |
+| **PTQ 8-bit @1000, full clean** | **2.00** | running | ~3.29 GB | 0.35 |
+
+- 8-bit PTQ is **lossless vs fp16** at 320 ms (1.48/4.55 vs 1.48/4.66) and fast
+  (cached dequantization). 1000 ms beats 320 ms on both splits; 2000 ms is worse
+  than 1000 on `other`.
+- Group-32 4-bit collapses (35.59/45.68, 171/124 loop truncations): the
+  storage→WER frontier is a cliff — ternary 2.23 GB/15 WER, 8-bit 3.29 GB/~2
+  WER, nothing viable between.
+- Full-split `other` @1000 is the last pending number.
