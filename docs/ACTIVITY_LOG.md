@@ -1335,3 +1335,14 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   eval `17389`, pilots `17390` (asym) and `17391` (iterative), all queued.
   Lesson: a 4-ncpu request fails immediately under full node occupancy; 1 ncpu
   queues normally.
+
+- **Pilot result (asym, `17390`).** 100/100 steps in 13 min, no abort, no
+  non-finite values; max-grad profile matches the b12 reference
+  (59.7/3.6/84.1/7.0/18.6 vs 64.2/3.3/49.9/6.8/18.2). Checkpoint saved
+  (`data/checkpoints/qat_stream_r5_asym_s100/last.pt`). Safety gate passed.
+- **Iterative pilot `17391` OOM'd at start** — GPU 0 had 46 GiB used by a
+  co-tenant that grew after the picker ran. Retried as `17416`.
+- **Eval `17389`** ran 56 min then exited 271 (killed); no artifact. Retried as
+  `17417`.
+- **Launched:** full asymmetric run `17415` (2 000 steps; ETA ≈ 5–6 h incl.
+  in-loop evals) and the two retries above.
