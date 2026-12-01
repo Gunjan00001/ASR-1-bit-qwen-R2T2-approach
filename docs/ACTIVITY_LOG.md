@@ -1346,3 +1346,11 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   `17417`.
 - **Launched:** full asymmetric run `17415` (2 000 steps; ETA ≈ 5–6 h incl.
   in-loop evals) and the two retries above.
+
+- **Design correction before the full run (21:20).** The first asymmetric
+  implementation used the *per-group* mean; under the b12 per-tensor scale
+  (`group_size=None`) that collapses to one global scalar, which is not
+  PT2-LLM's per-row offset. `17415` was killed at step ~1 and the quantizer
+  fixed: per-row mean for per-tensor scaling, per-group mean for group-wise.
+  Unit tests extended (14). Per the preregistration the pilot gate is re-run
+  on the corrected code (`17418`), then the full run launches.
