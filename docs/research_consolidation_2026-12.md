@@ -43,6 +43,7 @@ loop truncation, unless labelled otherwise.
 | g64 (b21) | group-64 scales | 15.68 | 21.48 | reject |
 | **int4 (full)** | signed 4-bit, 2 000 steps | **19.28** | **26.14** | **reject** |
 | **PTQ 2.5-bit** | calibrated fixed-code | **625.85** | **557.05** | **reject** |
+| **activation INT8** | per-token absmax, ternary weights | **16.84** | **23.98** | **reject** |
 | **state-distill F** | λ=0.05, layer 20 | **14.62** | **18.18** | 50-utt only |
 | state-distill F (100 utt) | same arm | **14.98** | **20.05** | **reject** (other ties) |
 | guard D (dev-50) | text guard, default-off | 12.79 | 21.36 | NO-GO |
@@ -101,9 +102,10 @@ been measured; none closes more than ~0.8 WER on one split.
 1. **Prefix-state supervision** — supervise the student's own generated-prefix
    states rather than teacher-forced target positions. This is the one
    objective the state-distillation study explicitly leaves untested.
-2. **A different precision recipe** — activation quantization or a
-   quantization-aware architecture change; int4/2-bit/g64/PTQ say weight-only
-   reallocation is exhausted.
+2. **A different precision recipe** — activation INT8 is now measured and
+   rejected (16.84/23.98; `other` CI [2.22, 7.98]); int4/2-bit/g64/PTQ say
+   weight-only reallocation is exhausted. What remains is a different
+   quantizer/architecture, not another allocation.
 3. **Full-split evaluation** — ~110 GPU-hours per split at the measured RTF;
    required for a publication-grade claim, not for the promotion decision.
 4. **More data/steps** — the aligned-set axis saturated (6k best clean, 8k best

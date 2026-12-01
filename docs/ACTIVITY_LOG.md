@@ -1265,3 +1265,21 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   `docs/next_experiment_plan.md`: b12 recipe + `--activation-quant 1`, single
   variable, reject if either split is worse. Training job **17143**; sweep
   `scripts/eval_activation_quant.pbs`. Prior is negative given 2-bit/int4/PTQ.
+
+## 2026-12-01 — Activation INT8 measured: REJECT (last precision axis closed)
+
+- **Arm:** b12 recipe + `--activation-quant 1` (per-token absmax INT8 on 196
+  BitLinear layers). Training job `17143` (2 000 steps, max grad 621.9, no
+  abort); sweep `17144` (six official evals). Every result JSON records
+  `activation_quant: true`.
+- **Best state (1600): 16.84 clean / 23.98 other** vs baseline 15.148/18.977.
+  Paired: clean +1.69 [−0.88, 4.24], other **+5.00 [2.22, 7.98]** (CI excludes
+  zero). Step 1200: 31.89/32.50; step 2000 clean collapses to 68.33 with 20
+  loops.
+- **Verdict: REJECT** under the both-splits rule. Every precision axis in the
+  codebase (binary/ternary/int4/2-bit/PTQ/activation-INT8) is now measured.
+- **Docs:** `docs/activation_quant_results.md`,
+  `artifacts/stage1/activation_quant_summary.json`; the consolidation matrix
+  and CSV ledger carry the six rows. No new arm is planned; prefix-state
+  supervision remains the only untested *objective*, and this arm provides no
+  signal to justify it.
