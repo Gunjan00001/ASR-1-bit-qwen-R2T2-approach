@@ -25,6 +25,11 @@ venv/
 *.bin
 *.log
 
+# graphify code graph: keep the report/graph, ignore internals and caches
+graphify-out/cache/
+graphify-out/.graphify_*
+src/graphify-out/
+
 # OS / editors
 .DS_Store
 Thumbs.db
