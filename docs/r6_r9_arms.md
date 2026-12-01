@@ -1,0 +1,91 @@
+# R6–R9 — preregistration (2026-12-01)
+
+Continuation of [`docs/extensive_research_plan.md`](extensive_research_plan.md).
+R5 is preregistered separately in [`docs/r5_quantizer_arms.md`](r5_quantizer_arms.md).
+Everything below is **not launched** until its predecessor reports.
+
+Common protocol: control `qat_stream_aligned17b12/step1600` (15.1483 / 18.9773,
+50 utt; 15.7546 / 19.9887, 100 utt), official prefix algorithm at 320 ms, fixed
+IDs from `docs/eval_utterance_ids.json`, both-splits acceptance, 100-utt paired
+confirmation, loops may not increase. The gate ≤3.74/≤6.11 stays unchanged.
+
+## R6 — prefix-state supervision (the untested objective)
+
+**Hypothesis.** The streaming-vs-offline gap (+5.3) comes from the student's
+*own* drifted prefixes, which teacher-forced gold targets never show. Training
+on the states the model actually visits (DAgger-style) with the frozen teacher
+as a per-state reference should reduce it. The state-distillation study matched
+hidden states at teacher-forced target positions; this arm matches at
+**student-generated prefixes**.
+
+**Single variable.** Control = the existing on-policy CE path
+(`--op-rollout`, train the reference remainder of the student's own prefixes).
+Candidate = the same path **plus** a per-chunk term from the frozen teacher at
+the student's prefix states (logit KL, or masked hidden-state MSE with
+`--state-distill-*`), weight pre-registered at one value (λ=0.05, the
+state-distill best dose) and one layer (20).
+
+**Implementation.** Reuse `--op-rollout` batches (they already carry the
+student prefix); add `--prefix-state-weight` that runs the teacher on the same
+prefix and applies the existing `streaming_state_loss`/`distillation_loss`.
+Implementation must not change the disabled path.
+
+**Cost.** 1.7B, 2 000 steps, same launcher class as R5. ~12 h walltime.
+
+**Accept.** Both splits below the control with loops not increased; 100-utt
+confirmation of the same sign. **Reject** if either split is worse. This is the
+last objective lever the project has not measured.
+
+## R7 — quantization coverage (frontier axis below 2.23 GB)
+
+**Hypothesis.** Only 60% of parameters (196 decoder projections) are quantized;
+the audio encoder and everything else stay bf16, which is why packed size is
+2.23 GB at 7.60 effective bits/param. VibeVoice-ASR-BitNet shows the encoder can
+take INT8 (I8_S) and the LM ternary (I2_S) with modest accuracy loss. Extending
+coverage is the frontier axis never tested here.
+
+**Arms (one variable each).**
+- **R7a — encoder INT8 PTQ** (no training): per-channel weight INT8 on the
+  audio encoder through the existing `PTQLinear` path; measure size and WER.
+- **R7b — encoder ternary QAT** (training): add an `encoder_attn_ffn` policy;
+  same b12 recipe on the retained checkpoint.
+- Embeddings/LM head stay high precision (ternary there is catastrophic in the
+  published ablations).
+
+**Accept.** Both splits within **+0.5 absolute** of the control with packed
+size reduced by **≥15%**; loops not increased. **Reject** otherwise. Report
+effective bits/param and measured bytes, never a formula-only estimate.
+
+## R8 — Stage 5 edge runtime (CPU RTF < 1)
+
+**Hypothesis.** A packed-ternary 0.6B with ggml/bitnet.cpp-style kernels
+(`maddubs`-equivalent, 2-bit slots or base-3) reaches RTF < 1 at 320 ms chunks
+with the LSP emission policy, making the "CPU/edge" claim measurable.
+
+**Blocker to resolve first.** The 2026-10-26 packed-parity failure: the STE
+forward (`W + (Q - W)`) is not reproducible from packed codes. R8 must choose
+**exact fixed-code `Q` semantics** and re-baseline the control under it before
+claiming parity.
+
+**Arms.** (a) exact-`Q` torch reference WER; (b) packed-torch parity (identical
+outputs); (c) SIMD/ggml kernel RTF on 1/2/4/8 threads.
+
+**Accept.** (b) exact output parity on the 50-utt pair; (c) RTF < 1 in at least
+one CPU configuration at 320 ms. Report threads, memory and chunk latency
+separately. No speed claim without the parity gate.
+
+## R9 — full-split confirmation and write-up
+
+Full clean/other at 320 ms for any R5–R8 winner (≈110 GPU-h/split at the
+measured RTF), paired bootstrap CIs, figures regenerated from artifacts, and a
+single consolidated report. Promotion requires both-splits improvement with CIs
+excluding zero. `main` advances only if a stage gate passes (rules.md R4).
+
+## Sequencing
+
+1. R5 (launched) → report either way.
+2. R6 can run in parallel with R5 evaluation (different jobs, same recipe).
+3. R7 after R5/R6, because it reuses whichever checkpoint is best.
+4. R8 is independent of accuracy results and can start whenever a CPU box is
+   available.
+5. R9 only after at least one arm wins on both splits.
