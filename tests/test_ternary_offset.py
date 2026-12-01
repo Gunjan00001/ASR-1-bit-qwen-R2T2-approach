@@ -67,6 +67,19 @@ class TestAsymmetricTernary:
         q, _, _ = quantize_ternary_asymmetric(weight)
         assert set(q.unique().tolist()) <= {-1.0, 0.0, 1.0}
 
+    def test_per_row_offset_is_used_for_per_tensor_scale(self):
+        # Rows have different means; a per-row offset (not one global scalar)
+        # must recover a per-tensor asymmetric grid.
+        generator = torch.Generator().manual_seed(7)
+        weight = torch.randn(6, 32, generator=generator) * 0.1
+        weight += torch.linspace(-0.3, 0.3, 6).reshape(-1, 1)
+        q, gamma, mu = quantize_ternary_asymmetric(weight)
+        assert mu.shape == (6, 1)
+        reconstructed = dequantize_weights(q, gamma) + expand_group_offset(mu, weight)
+        symmetric_q, symmetric_gamma = quantize_ternary(weight)
+        symmetric = dequantize_weights(symmetric_q, symmetric_gamma)
+        assert (weight - reconstructed).pow(2).mean() < (weight - symmetric).pow(2).mean()
+
     def test_group_offset_broadcast_matches_weight_shape(self):
         weight = torch.randn(6, 8)
         _, _, mu = quantize_ternary_asymmetric(weight, group_size=4)

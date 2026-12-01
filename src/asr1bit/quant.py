@@ -265,16 +265,29 @@ def quantize_ternary_asymmetric(
     """
     original_shape = weight.shape
     grouped, _ = _group_view(weight, group_size)
-    mu = grouped.mean(dim=1, keepdim=True).to(weight.dtype)
-    centered = grouped - mu
-    if gamma is None:
-        gamma_eff = centered.abs().mean(dim=1, keepdim=True).to(weight.dtype)
+    if group_size is None:
+        # PT2-LLM uses a per-output-row offset. With per-tensor scaling the
+        # quantizer's "group" is the whole matrix, so a per-group mean would
+        # collapse to one scalar; use the row mean instead.
+        mu = weight.mean(dim=-1, keepdim=True).to(weight.dtype)
+        centered = (weight - mu).reshape(grouped.shape)
+        gamma_eff = (
+            centered.abs().mean().reshape(()).to(weight.dtype)
+            if gamma is None
+            else gamma.to(device=grouped.device, dtype=weight.dtype).reshape(())
+        )
     else:
-        gamma_eff = gamma.to(device=grouped.device, dtype=weight.dtype).reshape(-1, 1)
-        if gamma_eff.shape[0] != grouped.shape[0]:
-            raise ValueError(
-                f"gamma has {gamma_eff.shape[0]} scales but weight has {grouped.shape[0]} groups"
-            )
+        mu = grouped.mean(dim=1, keepdim=True).to(weight.dtype)
+        centered = grouped - mu
+        if gamma is None:
+            gamma_eff = centered.abs().mean(dim=1, keepdim=True).to(weight.dtype)
+        else:
+            gamma_eff = gamma.to(device=grouped.device, dtype=weight.dtype).reshape(-1, 1)
+            if gamma_eff.shape[0] != grouped.shape[0]:
+                raise ValueError(
+                    f"gamma has {gamma_eff.shape[0]} scales but weight has "
+                    f"{grouped.shape[0]} groups"
+                )
     scaled = centered / gamma_eff.clamp(min=torch.finfo(weight.dtype).tiny)
     if stochastic:
         floor = torch.floor(scaled)
@@ -285,8 +298,6 @@ def quantize_ternary_asymmetric(
         q = torch.clamp(torch.round(scaled), -1.0, 1.0)
     q = torch.where(gamma_eff == 0, torch.zeros_like(q), q).to(weight.dtype)
     q = q.reshape(original_shape)
-    if group_size is None:
-        return q, gamma_eff.reshape(()), mu.reshape(())
     return q, gamma_eff, mu
 
 
@@ -295,9 +306,19 @@ def expand_group_offset(
     weight: torch.Tensor,
     group_size: int | None = None,
 ) -> torch.Tensor:
-    """Broadcast a group offset back to the weight shape for dequantization."""
+    """Broadcast a per-group or per-row offset back to the weight shape."""
+    off = offset.to(device=weight.device, dtype=weight.dtype)
+    if group_size is None:
+        if off.numel() == 1:
+            return off.reshape(()).expand_as(weight)
+        rows = off.reshape(-1, 1)
+        if rows.shape[0] != weight.shape[0]:
+            raise ValueError(
+                f"offset has {rows.shape[0]} rows but weight has {weight.shape[0]}"
+            )
+        return rows.expand_as(weight)
     grouped, _ = _group_view(weight, group_size)
-    expanded = offset.to(device=weight.device, dtype=weight.dtype).reshape(-1, 1)
+    expanded = off.reshape(-1, 1)
     if expanded.shape[0] != grouped.shape[0]:
         raise ValueError(
             f"offset has {expanded.shape[0]} groups but weight has {grouped.shape[0]}"
