@@ -282,6 +282,8 @@ def main() -> int:
         "unfixed_token_num": args.unfixed_token_num,
         "device": args.device,
         "policy": policy,
+        "learnable_scale": True,
+        "dataset": "openslr/librispeech_asr",
         "activation_quant": bool(args.activation_quant),
         "max_new_tokens": args.max_new_tokens,
         "materialize_effective": bool(args.materialize_effective),
