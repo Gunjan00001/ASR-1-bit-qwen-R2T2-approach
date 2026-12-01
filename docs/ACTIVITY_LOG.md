@@ -1327,3 +1327,11 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
 - **Eval retry:** the earlier `asr1bit-ptq8-full` job **never ran** — PBS
   rejected it (`Insufficient ncpus`, R:4 A:1); the 18:28 log tail was the
   clean-half of an earlier attempt. Resubmitted as `17386` (`SPLITS=other`).
+
+- **Cluster constraint (2026-12-01 21:00).** `17384`/`17385`/`17386` were
+  **terminated, not queued**: PBS reported `Insufficient ncpus (R:4 A:1)` —
+  `jiit-gpu01` was at 96/96 assigned ncpus. Resubmitted all three with
+  `-l select=1:ncpus=1:ngpus=1:mem=64gb` (GPU-bound jobs; data is cached):
+  eval `17389`, pilots `17390` (asym) and `17391` (iterative), all queued.
+  Lesson: a 4-ncpu request fails immediately under full node occupancy; 1 ncpu
+  queues normally.
