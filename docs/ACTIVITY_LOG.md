@@ -1283,3 +1283,14 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   and CSV ledger carry the six rows. No new arm is planned; prefix-state
   supervision remains the only untested *objective*, and this arm provides no
   signal to justify it.
+
+## 2026-12-01 — Extensive research plan opened (least-WER frontier)
+
+- Plan: `docs/extensive_research_plan.md`. Three under-exploited facts drive
+  it: the 8-bit PTQ control (5.10 WER, n=5) was never evaluated properly; the
+  2.2–3.3 GB frontier is untested (per-group 4-bit is the missing point); and
+  the 0.6B ternary line (9.96/18.98) beats the 1.7B ternary line
+  (15.15/18.98) at ~3× lower cost.
+- R0 starts with the two cheap decisive evals (PTQ 8-bit; 0.6B best states),
+  then R1 recipe sweeps, R2 group-scale PTQ, R3 training-side on signal, R4
+  full-split confirmation.
