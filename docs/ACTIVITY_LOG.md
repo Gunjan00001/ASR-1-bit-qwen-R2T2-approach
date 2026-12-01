@@ -1354,3 +1354,9 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   fixed: per-row mean for per-tensor scaling, per-group mean for group-wise.
   Unit tests extended (14). Per the preregistration the pilot gate is re-run
   on the corrected code (`17418`), then the full run launches.
+
+- **Pilot gate passed on both arms (21:30).** Corrected asym `17418` and
+  iterative `17416`: 100/100 steps, no abort, max-grad profile at the b12
+  reference level. **Full runs launched:** `17420` (asym 2 000) and `17421`
+  (iterative 2 000); ETA ≈ 5–6 h each including in-loop evals. Eval `17417`
+  (full other @1000) still running.
