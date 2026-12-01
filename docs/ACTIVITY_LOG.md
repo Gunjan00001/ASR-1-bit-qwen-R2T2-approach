@@ -1366,3 +1366,11 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   `artifacts/stage1/streaming_ptq8_full_{clean,other}.json`. The 8-bit point is
   fp16-class at both splits; at ~3.29 GB it is a packaging/serving result, not
   a compression result.
+
+- **R5 full runs completed (02:28).** `17420` asym (3 h 20 m) and `17426`
+  iterative (2 h 07 m, retried after `17421` co-tenant OOM): 2 000/2 000 steps,
+  no aborts, checkpoints 400…2000 saved. In-loop 20-utt guardrails read
+  asym stream 21.18 (offline 12.71) and iterative stream 13.88 (offline 11.12);
+  per project rules these do **not** decide anything.
+- **Official 50-utt state sweeps launched:** `17436` (asym) and `17437`
+  (iterative), states 1200/1600/2000 × clean/other.
