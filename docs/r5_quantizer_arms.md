@@ -88,3 +88,33 @@ Launcher: `scripts/qat_stream_r5.pbs` (`ARM=control|asym|iterative`,
 - Official eval: `scripts/eval_streaming.py` with the matching
   `--ternary-offset` / `--ternary-init` flags (the checkpoint does not carry
   the flag; the evaluator must be told, as with `--activation-quant`).
+
+## Results (2026-12-02)
+
+All values are the official 50-utt protocol, `quantized` condition only (the
+`fp16` readout in the same JSONs is the documented invalid streaming baseline).
+
+| arm | step | clean | other | loops c/o | vs control (15.15/18.98) |
+|---|---:|---:|---:|---:|---|
+| control (b12, retained) | 1600 | **15.15** | **18.98** | 0 / 4 | — |
+| control replica (`r5_iterative`) | 1600 | 15.15 | 18.98 | 0 / 4 | exact reproduction |
+| control replica | 2000 | **14.09** | pending | 0 / ? | clean −1.06 |
+| R5a asym | 1600 | 15.68 | 18.52 | 0 / 1 | clean +0.53, other −0.46 |
+| R5a asym | 2000 | 16.74 | pending | 3 / ? | clean +1.59 |
+| R5b corrected | 1600 | 24.68 | pending | 0 / ? | clean +9.53 |
+
+**Verdicts (both-splits rule).**
+- **R5a asymmetric ternary: REJECT.** It improves `other` (−0.46) but regresses
+  `clean` (+0.53) at its best state and further at step 2000. No promotion.
+- **R5b iterative grid (corrected): REJECT.** The scale refit after
+  `--init-from` perturbs the trained grid; clean is +9.5 at step 1600.
+- **Direction closed.** With both arms failing the pair rule, the preregistered
+  stop rule closes "ternary grid geometry". Recorded as a negative result; no
+  dose sweep.
+
+**Incidental result.** The control replica's `step2000.pt` is **bit-identical**
+to the retained `qat_stream_aligned17b12/step2000.pt` (392/392 tensors, max abs
+diff 0.0). Its first official reading is **14.09 clean / 6.08 CER / 0 loops**,
+better than the retained step-1600 state. This is the baseline's own late state,
+not a new quantizer; it is recorded as a pending operating-point question and
+requires the `other` split plus a 100-utt paired confirmation before any change.
