@@ -141,3 +141,18 @@ serialization estimate, not a measured packed file.
 Next options if the coverage axis is revisited (not launched): encoder INT8 with
 activation calibration, partial coverage (e.g. attention only), or R7b encoder
 ternary QAT. Each is a new preregistration.
+
+## R8 step 1 results (2026-12-03) — exact-Q reference
+
+Exact fixed-code `Q` inference (`--materialize-effective`, 196 BitLinear
+modules), 50-utt official protocol:
+
+| semantics | clean | other | loops c/o |
+|---|---:|---:|---:|
+| STE forward (`W + (Q−W)`, default) | 15.15 | 18.98 | 0 / 4 |
+| **exact fixed-code `Q`** | **13.88** | **19.32** | 0 / 4 |
+
+Adopting exact `Q` as the deployment semantics moves clean −1.27 and other
++0.34. It is not a promotion (other is worse), but it is the reference a
+packed/SIMD kernel must reproduce; the 2026-10-26 parity failure was measured
+against the STE forward and is now reinterpreted rather than a defect.
