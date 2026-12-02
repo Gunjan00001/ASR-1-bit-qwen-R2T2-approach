@@ -10,6 +10,27 @@ Versioning is **`MAJOR.MINOR.BUGS`**:
 Stage work lands on a per-stage branch; `main` only advances on a passed stage
 gate. `stage-0` was merged to `main` at `0.2.0`.
 
+## 2026-12-02 — research status (docs-only)
+
+`main` remains at the Stage 0 gate; stage work continues on `quant-methods`.
+This note keeps the default branch current with the work branch so the state is
+readable from `main`.
+
+- **Accuracy gate open, research line NO-GO.** The retained ternary
+  `aligned17b12/step1600` reads **15.15 clean / 18.98 other** at 320 ms (50 utt)
+  against the ≤3.74/≤6.11 gate. Every measured precision, allocation and
+  objective arm is recorded in `docs/research_consolidation_2026-12.md`.
+- **Storage→WER frontier measured.** PTQ-8 @1000 ms is fp16-class on the full
+  splits: clean **1.997 WER / 0.616 CER** (2,620 utts), other **4.144 / 1.626**
+  (2,939 utts), ~3.29 GB. A packaging/serving point, not a compression result.
+- **Branch consolidation.** Per-branch content was merged or proven contained;
+  the audit trail is `docs/BRANCH_LEDGER.md`. The research line now uses two
+  branches (`main`, `quant-methods`).
+- **R5 quantizer geometry.** Asymmetric ternary and an iterative ternary grid
+  are preregistered in `docs/r5_quantizer_arms.md`. The asymmetric arm measured
+  **15.68 / 18.52** at step 1600 — clean worse, other better — so it was
+  rejected under the both-splits promotion rule.
+
 ## Checkpoint map
 
 | Tag | Date | Branch | Checkpoint | Gate |
