@@ -1403,3 +1403,13 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
 - **Corrected R5b** (`17536`, 4 h 21 m) finished: guardrail stream 20.47
   (offline 18.11) — worse than the replica's 13.88/12.71, so the refit likely
   perturbs trained scales. Official 1600/2000 eval launched.
+
+- **Step-2000 finding (provenance verified).** The no-op iterative run's
+  `step2000.pt` is **bit-identical** to the retained
+  `data/checkpoints/qat_stream_aligned17b12/step2000.pt` (392/392 tensors,
+  max abs diff 0.0, mmap comparison). Its first official 50-utt reading is
+  **14.09 clean / 6.08 CER / 0 loops** — better than the retained step-1600
+  state (15.15 / 6.67 / 0). The `other` split and a 100-utt paired confirmation
+  are required before any change to the operating point; this contradicts the
+  old figure caption that step 2000 "rises/collapses" and must be resolved
+  honestly, not by assertion.
