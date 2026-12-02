@@ -1,0 +1,46 @@
+#!/bin/bash
+#PBS -N asr1bit-r8
+#PBS -q gpu
+#PBS -l select=1:ncpus=1:ngpus=1:mem=64gb
+#PBS -l walltime=08:00:00
+#PBS -j oe
+#
+# R8 step 1 — exact fixed-code Q re-baseline (docs/r6_r9_arms.md).
+# The packed path failed parity because the STE forward is W + (Q - W) with the
+# fp32 shadow present. R8 adopts exact-Q inference as the deployment semantics;
+# this job measures that baseline on the retained checkpoint so a packed kernel
+# can later be checked against it.
+#
+#   qsub scripts/eval_r8_parity.pbs
+#
+# Outputs: artifacts/stage1/streaming_r8_exactq_320_n50_{clean,other}.json
+
+set -u
+unset CUDA_VISIBLE_DEVICES
+
+ROOT="/home/jiit_992401210050/Desktop/ASR 1bit qwen"
+cd "$ROOT" || exit 1
+export PYTHONPATH="$ROOT/src" TOKENIZERS_PARALLELISM=false HF_HOME=/tmp/asr1bit/hf
+PY=/home/jiit_992401210050/miniconda3/bin/python
+LOG=artifacts/stage3/eval_r8_exactq.log
+CKPT=data/checkpoints/qat_stream_aligned17b12/step1600.pt
+
+if [ -d /tmp/asr1bit/models/Qwen3-ASR-1.7B ]; then
+  MODEL=/tmp/asr1bit/models/Qwen3-ASR-1.7B
+else
+  MODEL=Qwen/Qwen3-ASR-1.7B
+fi
+
+PICK=$(bash scripts/pick_gpu_wait.sh 30000 "${PICK_WAIT_MIN:-120}") || exit 0
+export CUDA_VISIBLE_DEVICES="${EVAL_GPU:-$PICK}"
+
+for SPLIT in clean other; do
+  echo "=== R8 exact-Q: $SPLIT @320ms ===" | tee -a "$LOG"
+  "$PY" scripts/eval_streaming.py --model "$MODEL" \
+    --checkpoint "$CKPT" --policy decoder_attn_ffn --bit-width 1.58 \
+    --materialize-effective 1 \
+    --chunk-ms 320 --n 50 --config "$SPLIT" --conditions quantized \
+    --max-new-tokens 32 --unfixed-token-num 5 --lsp-margin-words 3 --lsp-truncate-loops 1 \
+    --out "artifacts/stage1/streaming_r8_exactq_320_n50_${SPLIT}.json" 2>&1 | tee -a "$LOG"
+  [ "${PIPESTATUS[0]}" -ne 0 ] && exit 3
+done
