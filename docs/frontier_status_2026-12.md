@@ -1,0 +1,76 @@
+# Frontier status — R4–R8 (2026-12-03)
+
+Consolidated record for the "least-WER / storage→WER frontier" line
+(`docs/extensive_research_plan.md`, `docs/r5_quantizer_arms.md`,
+`docs/r6_r9_arms.md`). All WER values are the official Qwen3-ASR prefix
+algorithm at 320 ms, greedy, 32 tokens/chunk, LSP margin 3 + loop truncation,
+`quantized` condition only, fixed 50-utt diagnostic subset (seed 0).
+
+## Headline
+
+The **retained operating point is unchanged**: ternary
+`qat_stream_aligned17b12/step1600` at **15.15 clean / 18.98 other** (2.232 GB).
+No R5–R7 arm is promoted. The two genuinely new measurements are a *free*
+frontier point (PTQ-8 at 1000 ms, full splits) and a *smaller* hybrid whose
+`other` split is outside bound.
+
+## R4 — storage→WER frontier (complete)
+
+| point | chunk | clean | other | n | size |
+|---|---:|---:|---:|---:|---:|
+| PTQ 8-bit, full splits | 1000 ms | **1.997** | **4.144** | 2 620 / 2 939 | ~3.29 GB |
+| fp16 reference (50 utt) | 320 ms | 1.48 | 4.66 | 50 | ~3.4 GB |
+
+PTQ-8 is fp16-class on both full splits. It is a packaging/serving result: at
+3.29 GB it barely compresses versus fp16. The frontier between ternary (2.23 GB
+→ 15 WER) and 8-bit (3.29 GB → 2 WER) remains a cliff: per-group 4-bit and
+2.5-bit both collapse.
+
+## R5 — quantizer geometry (complete, both rejected)
+
+| arm | step | clean | other | verdict |
+|---|---:|---:|---:|---|
+| R5a asymmetric ternary | 1600 | 15.68 | 18.52 | reject (clean +0.53) |
+| R5a asymmetric ternary | 2000 | 16.74 | 26.82 | reject |
+| R5b iterative grid (corrected) | 1600 | 24.68 | — | reject (clean +9.53) |
+
+The direction ("different ternary grid geometry") is closed by the
+preregistered stop rule. Two engineering lessons are recorded: a grid-init flag
+is a no-op until it is reapplied after `--init-from` (fixed with
+`reinitialize_ternary_scales`), and an eval JSON contains both `fp16` and
+`quantized` conditions — only `quantized` is valid.
+
+## R6 — prefix-state supervision (void)
+
+Candidate (state loss 0.05) and control (no state loss) both collapsed late:
+CE ≈3.2 and 20-utt guardrail ≈2 270–2 298 WER by step 2000, after a healthy
+step-1750 reading (CE ≈0.07). The failure is the **on-policy rollout recipe at
+1.7B**, not the state term, so the objective remains untested. Do not launch
+further rollout arms until the late collapse is diagnosed.
+
+## R7a — encoder INT8 coverage (reject, frontier point)
+
+| point | clean | other | size |
+|---|---:|---:|---:|
+| ternary decoder (control) | 15.15 | 18.98 | 2.232 GB |
+| + encoder INT8 (144 proj) | **14.94** | 20.45 | **≈1.93 GB** |
+
+Clean −0.21, other **+1.47** (bound was +0.5) → reject. The hybrid is 13.5%
+smaller and is the first point measured below 2.23 GB. A calibration or
+partial-coverage variant is a new preregistration, not a dose sweep.
+
+## R8 — exact-Q semantics (in progress)
+
+The packed-path parity failure came from the STE expression `W + (Q − W)`, which
+a packed checkpoint cannot reproduce. R8 adopts **exact fixed-code `Q`**
+inference as the deployment semantics and re-baselines the retained checkpoint
+under it (`scripts/eval_r8_parity.pbs`). A packed/SIMD kernel can only claim
+parity against that reference; CPU RTF < 1 is the remaining gate.
+
+## What is actually left
+
+1. Finish R8's exact-Q reference and decide the deployment semantics.
+2. Any coverage work: calibration or partial encoder coverage (new prereg).
+3. A stable on-policy base before the prefix-state objective can be tested.
+4. R9: full-split confirmation for any winner (none yet) and figure
+   regeneration; `main` stays at the Stage-0 gate.
