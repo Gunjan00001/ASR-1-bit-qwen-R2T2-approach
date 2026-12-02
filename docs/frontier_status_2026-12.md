@@ -59,13 +59,20 @@ Clean −0.21, other **+1.47** (bound was +0.5) → reject. The hybrid is 13.5%
 smaller and is the first point measured below 2.23 GB. A calibration or
 partial-coverage variant is a new preregistration, not a dose sweep.
 
-## R8 — exact-Q semantics (in progress)
+## R8 — exact-Q semantics (reference measured, parity running)
 
 The packed-path parity failure came from the STE expression `W + (Q − W)`, which
 a packed checkpoint cannot reproduce. R8 adopts **exact fixed-code `Q`**
-inference as the deployment semantics and re-baselines the retained checkpoint
-under it (`scripts/eval_r8_parity.pbs`). A packed/SIMD kernel can only claim
-parity against that reference; CPU RTF < 1 is the remaining gate.
+inference as the deployment semantics. The reference is measured:
+
+| semantics | clean | other |
+|---|---:|---:|
+| STE forward (default) | 15.15 | 18.98 |
+| **exact `Q` (deployment reference)** | **13.88** | **19.32** |
+
+Clean improves −1.27, other +0.34; not a promotion, but the reference the packed
+path must reproduce. The packed parity job (`scripts/eval_r8_packed.pbs`) is
+running. CPU RTF < 1 remains the final gate.
 
 ## What is actually left
 
