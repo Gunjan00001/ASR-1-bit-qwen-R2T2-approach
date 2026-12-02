@@ -202,19 +202,46 @@ def main() -> int:
                 "do not combine it with PTQ or fp16-layer paths"
             )
         if args.ptq_plan:
-            if args.checkpoint or args.fp16_layers_file:
-                raise ValueError("--ptq-plan cannot be combined with a QAT checkpoint or fp16 layer list")
+            if args.fp16_layers_file:
+                raise ValueError("--ptq-plan cannot be combined with a fp16 layer list")
             plan = load_ptq_plan(args.ptq_plan, args.ptq_target_bits)
+            if args.checkpoint:
+                # R7a hybrid: BitLinear decoder restored from the QAT
+                # checkpoint, PTQ applied to the remaining (e.g. encoder)
+                # linears named in the plan.
+                apply_layer_policy(
+                    model, args.policy, bit_width=args.bit_width,
+                    group_size=args.group_size or None, learnable_scale=True,
+                    ternary_offset=bool(args.ternary_offset),
+                    ternary_init=args.ternary_init,
+                )
+                step = load_checkpoint(args.checkpoint, model)
+                policy = "ptq+checkpoint"
+            else:
+                policy = "ptq"
+                step = None
+            modules = dict(model.named_modules())
+            plan = {
+                name: bits for name, bits in plan.items()
+                if isinstance(modules.get(name), torch.nn.Linear)
+            }
+            if not plan:
+                raise ValueError(
+                    "--ptq-plan names no remaining plain nn.Linear layers "
+                    "(with a checkpoint, the plan must target non-quantized layers)"
+                )
             replaced = replace_ptq_layers(
                 model,
                 plan,
                 granularity=args.ptq_granularity,
                 group_size=args.ptq_group_size or None,
             )
-            print(f"PTQ: replaced {replaced} decoder projections with fixed-code PTQLinear", flush=True)
+            print(
+                f"PTQ: replaced {replaced} layers with fixed-code PTQLinear "
+                f"({policy})",
+                flush=True,
+            )
             ptq_plan = args.ptq_plan
-            policy = "ptq"
-            step = None
         else:
             if args.fp16_layers_file:
                 path = Path(args.fp16_layers_file)

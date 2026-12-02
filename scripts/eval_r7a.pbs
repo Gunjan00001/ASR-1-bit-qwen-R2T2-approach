@@ -1,0 +1,46 @@
+#!/bin/bash
+#PBS -N asr1bit-r7a
+#PBS -q gpu
+#PBS -l select=1:ncpus=1:ngpus=1:mem=64gb
+#PBS -l walltime=08:00:00
+#PBS -j oe
+#
+# R7a — audio-encoder INT8 PTQ on top of the retained ternary decoder
+# (docs/r6_r9_arms.md). Training-free: the decoder is restored from the b12
+# checkpoint, the 144 encoder attention/FFN projections are replaced with
+# per-channel INT8 PTQLinear layers from the plan.
+#
+#   qsub scripts/eval_r7a.pbs
+#
+# Outputs: artifacts/stage1/streaming_r7a_encoder8_320_n50_{clean,other}.json
+
+set -u
+unset CUDA_VISIBLE_DEVICES
+
+ROOT="/home/jiit_992401210050/Desktop/ASR 1bit qwen"
+cd "$ROOT" || exit 1
+export PYTHONPATH="$ROOT/src" TOKENIZERS_PARALLELISM=false HF_HOME=/tmp/asr1bit/hf
+PY=/home/jiit_992401210050/miniconda3/bin/python
+LOG=artifacts/stage3/eval_r7a_encoder8.log
+CKPT=data/checkpoints/qat_stream_aligned17b12/step1600.pt
+PLAN=artifacts/stage1/ptq_encoder8_plan.json
+
+if [ -d /tmp/asr1bit/models/Qwen3-ASR-1.7B ]; then
+  MODEL=/tmp/asr1bit/models/Qwen3-ASR-1.7B
+else
+  MODEL=Qwen/Qwen3-ASR-1.7B
+fi
+
+PICK=$(bash scripts/pick_gpu_wait.sh 30000 "${PICK_WAIT_MIN:-120}") || exit 0
+export CUDA_VISIBLE_DEVICES="${EVAL_GPU:-$PICK}"
+
+for SPLIT in clean other; do
+  echo "=== R7a encoder-INT8 + ternary decoder: $SPLIT @320ms ===" | tee -a "$LOG"
+  "$PY" scripts/eval_streaming.py --model "$MODEL" \
+    --checkpoint "$CKPT" --policy decoder_attn_ffn --bit-width 1.58 \
+    --ptq-plan "$PLAN" --ptq-target-bits 8.0 --ptq-granularity per_channel \
+    --chunk-ms 320 --n 50 --config "$SPLIT" --conditions quantized \
+    --max-new-tokens 32 --unfixed-token-num 5 --lsp-margin-words 3 --lsp-truncate-loops 1 \
+    --out "artifacts/stage1/streaming_r7a_encoder8_320_n50_${SPLIT}.json" 2>&1 | tee -a "$LOG"
+  [ "${PIPESTATUS[0]}" -ne 0 ] && exit 3
+done
