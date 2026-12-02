@@ -1429,3 +1429,11 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   R5 is complete: both arms rejected, grid-geometry direction closed.
 - **R6 control queued** (`17802`) alongside the candidate (`17708`, rollout
   phase at 2 h 21 m).
+
+- **R6 candidate diverged (`17708`).** Training ran 2 000 steps but the model
+  degraded: CE 3.16 / KL 2.80 at step 2000 versus the control's CE 0.07–0.09 at
+  step 1746, and the 20-utt guardrail reads **2298.4 WER** with loop storms.
+  Checkpoints 400/800/1200/1600 exist; the final eval was stopped rather than
+  spending hours decoding a collapsed model. The candidate is rejected as an
+  unstable run (no full-sample eval justified for promotion); the control
+  (`17802`) continues and will be the R6 reference.
