@@ -1421,3 +1421,11 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
 - **R6 candidate launched** (`17708`, `qat_stream_r6.pbs ARM=candidate`): rollout
   recipe on the student's own prefixes plus the masked state loss. The control
   will follow when a slot frees.
+
+- **R5 final (step-2000 other measured).** Asym 16.74/26.82 — reject both splits.
+  The bit-identical b12 step-2000 state reads **14.09/22.16**: clean −1.06,
+  other +3.18, a split trade-off, so **no promotion** and no 100-utt
+  confirmation. The retained operating point stays `step1600` (15.15/18.98).
+  R5 is complete: both arms rejected, grid-geometry direction closed.
+- **R6 control queued** (`17802`) alongside the candidate (`17708`, rollout
+  phase at 2 h 21 m).

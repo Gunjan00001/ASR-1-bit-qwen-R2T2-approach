@@ -98,10 +98,10 @@ All values are the official 50-utt protocol, `quantized` condition only (the
 |---|---:|---:|---:|---:|---|
 | control (b12, retained) | 1600 | **15.15** | **18.98** | 0 / 4 | — |
 | control replica (`r5_iterative`) | 1600 | 15.15 | 18.98 | 0 / 4 | exact reproduction |
-| control replica | 2000 | **14.09** | pending | 0 / ? | clean −1.06 |
+| control replica (= b12 step 2000) | 2000 | **14.09** | 22.16 | 0 / 1 | clean −1.06, other **+3.18** |
 | R5a asym | 1600 | 15.68 | 18.52 | 0 / 1 | clean +0.53, other −0.46 |
-| R5a asym | 2000 | 16.74 | pending | 3 / ? | clean +1.59 |
-| R5b corrected | 1600 | 24.68 | pending | 0 / ? | clean +9.53 |
+| R5a asym | 2000 | 16.74 | 26.82 | 3 / 3 | clean +1.59, other +7.84 |
+| R5b corrected | 1600 | 24.68 | not evaluated | 0 / — | clean +9.53 (rejected on clean alone) |
 
 **Verdicts (both-splits rule).**
 - **R5a asymmetric ternary: REJECT.** It improves `other` (−0.46) but regresses
@@ -112,9 +112,11 @@ All values are the official 50-utt protocol, `quantized` condition only (the
   stop rule closes "ternary grid geometry". Recorded as a negative result; no
   dose sweep.
 
-**Incidental result.** The control replica's `step2000.pt` is **bit-identical**
-to the retained `qat_stream_aligned17b12/step2000.pt` (392/392 tensors, max abs
-diff 0.0). Its first official reading is **14.09 clean / 6.08 CER / 0 loops**,
-better than the retained step-1600 state. This is the baseline's own late state,
-not a new quantizer; it is recorded as a pending operating-point question and
-requires the `other` split plus a 100-utt paired confirmation before any change.
+**Incidental result — resolved, no promotion.** The control replica's
+`step2000.pt` is **bit-identical** to the retained
+`qat_stream_aligned17b12/step2000.pt` (392/392 tensors, max abs diff 0.0). Its
+first official pair is **14.09 clean / 22.16 other**: clean improves −1.06 but
+`other` regresses +3.18, so the retained step-1600 state (15.15 / 18.98) remains
+the best both-splits operating point. The old figure caption that step 2000
+"rises/collapses" is too strong for clean (0 loops, 14.09) but correct as a
+promotion statement: the pair is worse. No 100-utt confirmation is warranted.
