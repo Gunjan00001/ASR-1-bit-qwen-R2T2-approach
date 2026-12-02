@@ -1444,3 +1444,10 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   on-policy base exists. Do not launch further rollout arms without a fix.
 - **R7a launched** (`17906`): audio-encoder INT8 PTQ (144 projections) on top of
   the ternary decoder via the new `--ptq-plan` + `--checkpoint` hybrid path.
+
+- **R8 parity passes (2026-12-03).** Packed base-3 checkpoint reproduces the
+  exact-Q reference with ΔWER = ΔCER = 0.0 on both splits (13.877/5.409 clean,
+  19.318/7.910 other; 196 ternary layers). The 2026-10-26 packed blocker is
+  resolved by adopting exact-Q semantics. CPU RTF < 1 needs a SIMD kernel; no
+  speed claim. **R4–R8 are now complete**; consolidated status:
+  `docs/frontier_status_2026-12.md`.
