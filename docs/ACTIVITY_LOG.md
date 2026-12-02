@@ -1413,3 +1413,11 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   are required before any change to the operating point; this contradicts the
   old figure caption that step 2000 "rises/collapses" and must be resolved
   honestly, not by assertion.
+
+- **Eval jobs killed externally (14:56).** `17534`/`17535`/`17691` all exited 271
+  within a minute of each other despite `Resource_List.walltime=12:00:00`; the
+  step-2000 `other` split never started. Dedicated single-split jobs submitted:
+  `17710` (asym 2000 other) and `17711` (replica 2000 other), ~2 h each.
+- **R6 candidate launched** (`17708`, `qat_stream_r6.pbs ARM=candidate`): rollout
+  recipe on the student's own prefixes plus the masked state loss. The control
+  will follow when a slot frees.
