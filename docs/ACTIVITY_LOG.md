@@ -1390,3 +1390,16 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   `--init-from` when `--ternary-init iterative`. The old run is retained as a
   free control reproduction; R5b is relaunched as `r5b_iterative_s2000`
   (`RUN_TAG` env added to both launchers). Test added (15 in the module).
+
+- **R5a first official reading (step 1600, 50 utt): 15.68 clean / 18.52 other**
+  (loops 0/1) vs control 15.15/18.98. Clean regresses +0.53, other improves
+  −0.46: a split trade-off, **reject** under the both-splits rule. Step 2000
+  still evaluating.
+- **Pipeline validation:** the (no-op) iterative run reproduces the control
+  **exactly** — 15.15 clean / 18.98 other, CER 6.67/7.60, loops 0/4 — so the
+  launcher, evaluator and checkpoint path are sound. Note: R5 eval JSONs contain
+  both `quantized` and `fp16` conditions; only `quantized` is valid (the fp16
+  readout of a QAT model is the documented invalid streaming baseline).
+- **Corrected R5b** (`17536`, 4 h 21 m) finished: guardrail stream 20.47
+  (offline 18.11) — worse than the replica's 13.88/12.71, so the refit likely
+  perturbs trained scales. Official 1600/2000 eval launched.
