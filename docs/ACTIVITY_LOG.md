@@ -1374,3 +1374,10 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   per project rules these do **not** decide anything.
 - **Official 50-utt state sweeps launched:** `17436` (asym) and `17437`
   (iterative), states 1200/1600/2000 × clean/other.
+
+- **R5 sweep hit the 6 h walltime (08:29).** `17436`/`17437` were killed mid-sweep
+  after scoring the collapsed step-1200 states (asym 98.31/85.68; iterative
+  154.66/157.16, plus 1600 clean 141.42). Collapsed states generate long loops
+  and each eval costs hours. Resubmitted `17534`/`17535` for **states 1600 and
+  2000 only** with `walltime=12:00:00`; `eval_r5.pbs` now accepts
+  space/plus-separated state lists (PBS `-v` splits on commas).

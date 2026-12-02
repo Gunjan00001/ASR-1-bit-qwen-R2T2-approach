@@ -18,8 +18,12 @@ unset CUDA_VISIBLE_DEVICES
 
 ARM="${ARM:-asym}"
 STEPS="${STEPS:-2000}"
-STATES="${STATES:-1200,1600,2000}"
-SPLITS="${SPLITS:-clean,other}"
+# Accept space- or plus-separated lists: PBS -v splits on commas, so e.g.
+# STATES=1600+2000 is the safe form.
+STATES="${STATES:-1600 2000}"
+SPLITS="${SPLITS:-clean other}"
+STATES="${STATES//+/ }"; STATES="${STATES//,/ }"
+SPLITS="${SPLITS//+/ }"; SPLITS="${SPLITS//,/ }"
 
 case "$ARM" in
   control)   ARM_FLAGS=() ;;
@@ -45,8 +49,8 @@ fi
 PICK=$(bash scripts/pick_gpu_wait.sh 45000 "${PICK_WAIT_MIN:-120}") || exit 0
 export CUDA_VISIBLE_DEVICES="${EVAL_GPU:-$PICK}"
 
-IFS=',' read -r -a STATE_LIST <<< "$STATES"
-IFS=',' read -r -a SPLIT_LIST <<< "$SPLITS"
+IFS=" " read -r -a STATE_LIST <<< "$STATES"
+IFS=" " read -r -a SPLIT_LIST <<< "$SPLITS"
 for STATE in "${STATE_LIST[@]}"; do
   CKPT="$CKPT_DIR/step${STATE}.pt"
   if [ ! -f "$CKPT" ]; then echo "skip: $CKPT missing" | tee -a "$LOG"; continue; fi
