@@ -18,6 +18,12 @@ published streaming quality on CPU/edge.
 > g64, co-training, mixed k-fp16, QEC, text/EOS guards and state distillation
 > were all measured and rejected. Consolidated report:
 > [`docs/research_consolidation_2026-12.md`](docs/research_consolidation_2026-12.md).
+>
+> **Frontier line (2026-12-03):** R4–R8 are measured — PTQ-8 is fp16-class on
+> the full splits (1.997 / 4.144 at 1000 ms, ~3.29 GB); the ternary quantizer
+> geometry arms were rejected; encoder-INT8 reaches ≈1.93 GB at 14.94 / 20.45
+> (rejected on `other`). Report:
+> [`docs/frontier_status_2026-12.md`](docs/frontier_status_2026-12.md).
 
 ---
 
