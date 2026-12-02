@@ -94,10 +94,12 @@ InterSpeech 2025 ultra-low-bit PTQ (k-means grids + outlier retention),
 VibeVoice-ASR-BitNet (ternary LM + INT8 encoder + ggml SIMD, RTF < 1 on CPU,
 arXiv 2607.21075).
 
-- **R5 (launched):** quantizer geometry — R5a asymmetric ternary (per-group
-  mean offset), R5b iterative least-squares ternary grid. Full preregistration:
-  [`docs/r5_quantizer_arms.md`](r5_quantizer_arms.md); launcher
-  `scripts/qat_stream_r5.pbs`; unit tests `tests/test_ternary_offset.py`.
+- **R5 (complete, both rejected):** quantizer geometry — R5a asymmetric ternary
+  15.68/18.52 at step 1600 (clean worse, other better), R5b corrected iterative
+  grid 24.68 clean. Both fail the both-splits rule; direction closed.
+  [`docs/r5_quantizer_arms.md`](r5_quantizer_arms.md).
+- **R6 (in flight):** prefix-state supervision — candidate `17708`, control
+  `17802`; rollout recipe on the student's own prefixes.
 - **R6–R9:** full preregistration in [`docs/r6_r9_arms.md`](r6_r9_arms.md).
 - **R6 (preregistered, not launched):** prefix-state supervision — distil on the
   student's *own generated prefixes* rather than teacher-forced positions (the
