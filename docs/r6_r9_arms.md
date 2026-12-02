@@ -121,3 +121,23 @@ untested. Testing it requires a stable on-policy base first (e.g. apply the
 state term to aligned-recipe batches while sampling the student's own prefixes),
 which is a design change, not another dose. Stop rule: do not launch further
 rollout arms at 1.7B until the late-step collapse is diagnosed.
+
+## R7a results (2026-12-03) — reject (other outside bound)
+
+Encoder INT8 PTQ (144 attention/FFN projections, per-channel) on the retained
+ternary decoder, training-free, 50-utt official protocol:
+
+| point | clean | other | loops c/o | packed size |
+|---|---:|---:|---:|---:|
+| control (b12 step1600) | 15.15 | 18.98 | 0 / 4 | 2.232 GB |
+| **encoder-INT8 hybrid** | **14.94** | **20.45** | 0 / 3 | **≈1.93 GB** |
+
+Clean improves −0.21; `other` regresses **+1.47**, outside the preregistered
++0.5 bound. **Reject as a promotion**, but record the frontier point: the
+hybrid is **13.5% smaller** (302 M encoder parameters at 1 byte vs 2). Size was
+computed from the safetensors shapes (codes + per-channel fp16 scales); it is a
+serialization estimate, not a measured packed file.
+
+Next options if the coverage axis is revisited (not launched): encoder INT8 with
+activation calibration, partial coverage (e.g. attention only), or R7b encoder
+ternary QAT. Each is a new preregistration.

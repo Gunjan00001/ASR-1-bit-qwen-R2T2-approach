@@ -102,8 +102,10 @@ arXiv 2607.21075).
   the control (`17802`) collapsed late (20-utt guardrail ≈2 270–2 298, CE ≈3.2);
   the rollout recipe itself is unstable at 1.7B, so the objective is untested.
   See [`docs/r6_r9_arms.md`](r6_r9_arms.md).
-- **R7a (running):** audio-encoder INT8 PTQ on the ternary decoder; plan
-  `artifacts/stage1/ptq_encoder8_plan.json`, launcher `scripts/eval_r7a.pbs`.
+- **R7a (rejected, frontier point recorded):** encoder INT8 PTQ + ternary
+  decoder → **14.94 / 20.45** at **≈1.93 GB**. Clean −0.21, other +1.47
+  (outside the +0.5 bound). 13.5% smaller; not promoted. See
+  [`docs/r6_r9_arms.md`](r6_r9_arms.md).
 - **R6–R9:** full preregistration in [`docs/r6_r9_arms.md`](r6_r9_arms.md).
 - **R6 (preregistered, not launched):** prefix-state supervision — distil on the
   student's *own generated prefixes* rather than teacher-forced positions (the
