@@ -137,6 +137,26 @@ class TestBitLinearVariants:
             raise AssertionError("expected ValueError")
 
 
+class TestReinitialize:
+    def test_refits_only_ternary_learnable_layers(self):
+        from asr1bit.train.qat import reinitialize_ternary_scales
+
+        ternary = BitLinear(16, 8, bit_width=1.58, learnable_scale=True)
+        int4 = BitLinear(16, 8, bit_width=4.0, learnable_scale=True)
+        # Pretend a checkpoint overwrote the grid with an arbitrary value.
+        with torch.no_grad():
+            ternary.weight_scale.fill_(0.5)
+        count = reinitialize_ternary_scales(ternary, ternary_init="iterative")
+        assert count == 1
+        expected = iterative_ternary_scale(ternary.weight)
+        assert torch.allclose(ternary.gamma(), expected, atol=1e-6)
+        # int4 layers are untouched.
+        with torch.no_grad():
+            int4.weight_scale.fill_(0.5)
+        assert reinitialize_ternary_scales(int4) == 0
+        assert torch.allclose(int4.weight_scale, torch.tensor(0.5))
+
+
 def _load_script(path: Path, name: str):
     sys.path.insert(0, str(path.parent))
     spec = importlib.util.spec_from_file_location(name, path)

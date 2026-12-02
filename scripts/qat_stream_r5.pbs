@@ -39,7 +39,7 @@ cd "$ROOT" || exit 1
 export PYTHONPATH="$ROOT/src"
 export TOKENIZERS_PARALLELISM=false
 export HF_HOME=/tmp/asr1bit/hf
-TAG="r5_${ARM}_s${STEPS}"
+TAG="${RUN_TAG:-r5_${ARM}_s${STEPS}}"
 LOG="artifacts/stage3/qat_stream_${TAG}.log"
 
 PY=/home/jiit_992401210050/miniconda3/bin/python

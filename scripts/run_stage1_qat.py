@@ -83,6 +83,7 @@ from asr1bit.train.qat import (
     progressive_alpha,
     quantization_delay_alpha,
     reinitialize_int4_scales,
+    reinitialize_ternary_scales,
     resolve_quantization_delay,
     scale_stats,
     set_activation_quant,
@@ -490,6 +491,15 @@ def main() -> int:
     if args.bit_width in (4.0, "4bit", "int4") and args.learnable_scale:
         reset = reinitialize_int4_scales(model)
         print(f"reinitialized int4 scales on {reset} layers from loaded weights", flush=True)
+    # R5b: the checkpoint restores weight_scale, so the chosen grid
+    # initialization must be refit on the loaded shadows (init paths only).
+    if args.init_from and args.ternary_init == "iterative":
+        reset = reinitialize_ternary_scales(model)
+        print(
+            f"reinitialized iterative ternary scales on {reset} layers "
+            f"from loaded weights",
+            flush=True,
+        )
 
     standard_examples = train_examples
     op_utterances: list = []

@@ -36,7 +36,7 @@ ROOT="/home/jiit_992401210050/Desktop/ASR 1bit qwen"
 cd "$ROOT" || exit 1
 export PYTHONPATH="$ROOT/src" TOKENIZERS_PARALLELISM=false HF_HOME=/tmp/asr1bit/hf
 PY=/home/jiit_992401210050/miniconda3/bin/python
-TAG="r5_${ARM}_s${STEPS}"
+TAG="${RUN_TAG:-r5_${ARM}_s${STEPS}}"
 CKPT_DIR="data/checkpoints/qat_stream_${TAG}"
 LOG="artifacts/stage3/eval_${TAG}.log"
 

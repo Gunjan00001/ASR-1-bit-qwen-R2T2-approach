@@ -1381,3 +1381,12 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   and each eval costs hours. Resubmitted `17534`/`17535` for **states 1600 and
   2000 only** with `walltime=12:00:00`; `eval_r5.pbs` now accepts
   space/plus-separated state lists (PBS `-v` splits on commas).
+
+- **R5b was a silent no-op (diagnosis).** The iterative arm's 20-utt guardrail
+  trajectory is *bit-identical* to b12's at steps 1250–2000, because
+  `--init-from` restores `weight_scale` from the checkpoint and overwrote the
+  iterative initialization. Root cause fixed with
+  `reinitialize_ternary_scales()` (mirrors the int4 reinit) called after
+  `--init-from` when `--ternary-init iterative`. The old run is retained as a
+  free control reproduction; R5b is relaunched as `r5b_iterative_s2000`
+  (`RUN_TAG` env added to both launchers). Test added (15 in the module).

@@ -42,6 +42,27 @@ def reinitialize_int4_scales(model: nn.Module) -> int:
     return count
 
 
+def reinitialize_ternary_scales(model: nn.Module, *, ternary_init: str = "iterative") -> int:
+    """Refit the ternary grid from the loaded weights after ``--init-from``.
+
+    ``load_checkpoint`` restores every trainable tensor, including the
+    checkpoint's ``weight_scale``.  A grid-initialization arm (R5b) must
+    therefore re-run the chosen initialization on the restored shadows, or the
+    flag is silently a no-op and the run merely replays the control.
+    """
+    count = 0
+    for module in model.modules():
+        if (
+            isinstance(module, BitLinear)
+            and module.bit_width in (1.58, "ternary")
+            and module.learnable_scale
+        ):
+            module.ternary_init = ternary_init
+            module._init_weight_scale()
+            count += 1
+    return count
+
+
 def int4_code_stats(model: nn.Module) -> dict[str, float | int]:
     """Count actual int4 code utilization for every int4 BitLinear.
 
