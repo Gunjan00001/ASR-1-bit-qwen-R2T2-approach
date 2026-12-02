@@ -101,3 +101,23 @@ excluding zero. `main` advances only if a stage gate passes (rules.md R4).
 4. R8 is independent of accuracy results and can start whenever a CPU box is
    available.
 5. R9 only after at least one arm wins on both splits.
+
+## R6 results (2026-12-03) — void, rollout recipe failed
+
+| arm | CE @2000 | 20-utt stream WER | state loss |
+|---|---:|---:|---:|
+| candidate (state loss 0.05) | 3.16 | 2298.4 | 1.10 |
+| control (no state loss) | 3.17 | 2272.2 | — |
+
+Both arms diverged late (healthy at step ~1750, CE ≈0.07; collapsed by step
+2000) with loop storms. The control is the rollout recipe itself, so the
+failure is **not attributable to the state term**: on-policy rollout
+supervision at the 1.7B from the deep 9.85 base is unstable in this budget.
+The candidate's final eval was stopped once the collapse was unambiguous; no
+full-sample promotion path is justified.
+
+**Verdict: R6 is void, not negative.** The prefix-state objective remains
+untested. Testing it requires a stable on-policy base first (e.g. apply the
+state term to aligned-recipe batches while sampling the student's own prefixes),
+which is a design change, not another dose. Stop rule: do not launch further
+rollout arms at 1.7B until the late-step collapse is diagnosed.

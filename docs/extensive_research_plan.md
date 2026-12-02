@@ -98,8 +98,12 @@ arXiv 2607.21075).
   15.68/18.52 at step 1600 (clean worse, other better), R5b corrected iterative
   grid 24.68 clean. Both fail the both-splits rule; direction closed.
   [`docs/r5_quantizer_arms.md`](r5_quantizer_arms.md).
-- **R6 (in flight):** prefix-state supervision — candidate `17708`, control
-  `17802`; rollout recipe on the student's own prefixes.
+- **R6 (void):** prefix-state supervision — both the candidate (`17708`) and
+  the control (`17802`) collapsed late (20-utt guardrail ≈2 270–2 298, CE ≈3.2);
+  the rollout recipe itself is unstable at 1.7B, so the objective is untested.
+  See [`docs/r6_r9_arms.md`](r6_r9_arms.md).
+- **R7a (running):** audio-encoder INT8 PTQ on the ternary decoder; plan
+  `artifacts/stage1/ptq_encoder8_plan.json`, launcher `scripts/eval_r7a.pbs`.
 - **R6–R9:** full preregistration in [`docs/r6_r9_arms.md`](r6_r9_arms.md).
 - **R6 (preregistered, not launched):** prefix-state supervision — distil on the
   student's *own generated prefixes* rather than teacher-forced positions (the
