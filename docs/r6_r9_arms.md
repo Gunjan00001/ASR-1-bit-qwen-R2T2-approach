@@ -156,3 +156,22 @@ Adopting exact `Q` as the deployment semantics moves clean −1.27 and other
 +0.34. It is not a promotion (other is worse), but it is the reference a
 packed/SIMD kernel must reproduce; the 2026-10-26 parity failure was measured
 against the STE forward and is now reinterpreted rather than a defect.
+
+## R8 step 2 results (2026-12-03) — packed parity PASSES
+
+The canonical base-3 packed checkpoint (`base3_b12_step1600_canonical.a3p`)
+evaluated on the same 50-utt protocol reproduces the exact-Q reference exactly:
+
+| split | exact-Q WER/CER | packed WER/CER | ΔWER | ΔCER |
+|---|---:|---:|---:|---:|
+| clean | 13.877 / 5.409 | 13.877 / 5.409 | **0.0** | **0.0** |
+| other | 19.318 / 7.910 | 19.318 / 7.910 | **0.0** | **0.0** |
+
+196 ternary layers, 511 non-ternary entries. The 2026-10-26 parity failure is
+resolved by the semantics choice: the packed path reproduces exact `Q`, not the
+STE forward. **The packed representation is a valid deployment reference.**
+
+Remaining R8 gate: **CPU RTF < 1**. The current packed torch path is a
+correctness/parity implementation, not a SIMD kernel; no speed claim is made.
+The preregistered acceptance requires an actual maddubs-style kernel at
+320 ms — new engineering, not another evaluation.

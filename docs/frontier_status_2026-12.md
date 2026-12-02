@@ -71,8 +71,10 @@ inference as the deployment semantics. The reference is measured:
 | **exact `Q` (deployment reference)** | **13.88** | **19.32** |
 
 Clean improves −1.27, other +0.34; not a promotion, but the reference the packed
-path must reproduce. The packed parity job (`scripts/eval_r8_packed.pbs`) is
-running. CPU RTF < 1 remains the final gate.
+path must reproduce. **Packed parity passes exactly**: WER/CER Δ = 0.0 on both
+splits (13.877/5.409 clean, 19.318/7.910 other). The packed representation is a
+valid deployment reference; CPU RTF < 1 with a SIMD kernel remains the final
+gate and is not claimed.
 
 ## What is actually left
 
