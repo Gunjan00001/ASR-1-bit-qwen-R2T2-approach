@@ -1437,3 +1437,10 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   spending hours decoding a collapsed model. The candidate is rejected as an
   unstable run (no full-sample eval justified for promotion); the control
   (`17802`) continues and will be the R6 reference.
+
+- **R6 verdict (2026-12-03).** Control `17802` collapsed exactly like the
+  candidate (guardrail 2272, CE 3.17): the rollout recipe, not the state term,
+  is unstable at 1.7B. R6 is void; the objective stays untested until a stable
+  on-policy base exists. Do not launch further rollout arms without a fix.
+- **R7a launched** (`17906`): audio-encoder INT8 PTQ (144 projections) on top of
+  the ternary decoder via the new `--ptq-plan` + `--checkpoint` hybrid path.
