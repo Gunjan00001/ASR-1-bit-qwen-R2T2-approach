@@ -1480,3 +1480,12 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   is now `--activation-quant 1` (honest JSON provenance); `0` is a working
   diagnostic. Prior arm numbers (R5–R8) were all measured with the effective
   A8-on default and remain mutually comparable.
+
+- **CPU thread sweep (2026-12-16, shared login node, load ≈350).** 0.6B
+  ternary with the effective-weight cache, 16 threads best: RTF 1.40
+  (4→2.61, 8→1.81, 32→10.28 oversubscribed). Microbench of the cache alone
+  (same process): 2048² 9.2→0.4 ms, 6144×2048 58.5→1.2 ms. Profiling after the
+  cache: real `F.linear` dominates (5.9 s of ~12 s); activation absmax 1.5 s.
+  int8 options probed: `torch._int_mm` 2.6–4.2× at M≥16 but 0.69× at M=1;
+  `_weight_int8pack_mm` 0.01–0.18× (unusable). A `<1` claim needs a quiet
+  machine and/or an M=1 decode kernel.

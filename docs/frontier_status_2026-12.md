@@ -100,3 +100,22 @@ gate and is not claimed.
   on** (protocol of record). A8 off measured on the retained b12/step1600:
   **16.21 clean / 20.34 other** (CER 7.81 / 8.42, loops 0/3) — worse than A8 on
   (15.15 / 18.98), so the retained operating point stands and A8 on is kept.
+
+### CPU RTF — where it stands (2026-12-16)
+
+| config (0.6B ternary, 320 ms, aligned8/step1000) | RTF |
+|---|---:|
+| fp32 path before cache (16 threads) | 14.58 |
+| cache + A8 on, 4 threads | 2.61 |
+| cache + A8 on, 8 threads | 1.81 |
+| **cache + A8 on, 16 threads** | **1.40** |
+| cache + A8 on, 32 threads (oversubscribed node) | 10.28 |
+| cache + A8 off (diagnostic), 16 threads | 1.24 |
+
+All on the shared JIIT login node at load average ≈350–375 on 32 cores, so
+these are contention-dependent and **not** a speed claim. What is established:
+the 10× cache win is structural (microbench 23–47× per linear, same process),
+and RTF is now ≈1.4 despite the node being oversubscribed 10×. A clean `<1`
+claim needs a quiet-machine benchmark and/or a decode kernel for the M=1 GEMV
+(`_int_mm` is 2.6–4.2× faster for M≥16 but slower at M=1;
+`_weight_int8pack_mm` is 0.01–0.18× here).
