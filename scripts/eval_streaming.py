@@ -82,9 +82,11 @@ def parse_args() -> argparse.Namespace:
     )
     p.add_argument("--policy", default="decoder_attn_ffn")
     p.add_argument(
-        "--activation-quant", type=int, default=0,
-        help="1 = enable per-token absmax INT8 activation quantization on every "
-             "BitLinear layer (must match the checkpoint's training config).",
+        "--activation-quant", type=int, default=1,
+        help="1 (protocol of record, default) = per-token absmax INT8 activation "
+             "quantization on every BitLinear layer. 0 = disable it (diagnostic; "
+             "measured worse on the retained b12 checkpoint: 16.21/20.34 vs "
+             "15.15/18.98), scripts/eval_b12_actoff.pbs.",
     )
     p.add_argument(
         "--fp16-layers-file", default=None,
@@ -281,10 +283,11 @@ def main() -> int:
     model.to(args.device)
     if args.activation_quant and args.ptq_plan:
         raise ValueError("--activation-quant applies to BitLinear checkpoints, not PTQ")
-    # Honour the flag in both directions: BitLinear defaults to activation
-    # quantization ON at construction, while the training default is OFF. A
-    # baseline checkpoint trained without `--activation-quant` must therefore
-    # be evaluated with activations off (matching its training config).
+    # Honour the flag in both directions (the default is 1 = protocol of
+    # record). Previously only True was ever applied; --activation-quant 0 was
+    # a no-op. The training default is A8-off, yet the retained b12 checkpoint
+    # scores BETTER with A8 on at inference (15.15/18.98 vs 16.21/20.34 with
+    # A8 off, scripts/eval_b12_actoff.pbs), so the protocol keeps A8 on.
     quantized = set_activation_quant(model, bool(args.activation_quant))
     if args.activation_quant:
         print(f"activation quantization ON for {quantized} BitLinear layers", flush=True)

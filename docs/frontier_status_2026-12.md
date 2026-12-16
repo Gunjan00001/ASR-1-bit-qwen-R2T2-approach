@@ -83,3 +83,20 @@ gate and is not claimed.
 3. A stable on-policy base before the prefix-state objective can be tested.
 4. R9: full-split confirmation for any winner (none yet) and figure
    regeneration; `main` stays at the Stage-0 gate.
+
+## Addendum — 2026-12-16: CPU weight cache and activation-quant semantics
+
+- **CPU inference cache.** Profiling the 0.6B ternary on CPU showed 81% of the
+  time was re-quantizing all 196 decoder weights on every forward.
+  `_effective_cached` (set by `materialize_effective_weights` and the packed
+  loader) now uses the exact-Q matrix directly. Microbench same-process:
+  23–47× per linear; end-to-end CPU RTF on 16 threads of the shared login node
+  moved **14.58 → 1.57** (A8 on) / **→ 1.24** (A8 off diagnostic). Still not a
+  clean `<1` claim: the login node was at load average ~375.
+- **Activation-quant flag semantics.** `BitLinear` defaults A8 ON; the trainer
+  defaults OFF; `eval_streaming.py` previously only ever applied ON (the `0`
+  flag was a no-op and JSONs recorded `activation_quant: false` while A8 was
+  actually on). The evaluator now honors both directions and defaults to **A8
+  on** (protocol of record). A8 off measured on the retained b12/step1600:
+  **16.21 clean / 20.34 other** (CER 7.81 / 8.42, loops 0/3) — worse than A8 on
+  (15.15 / 18.98), so the retained operating point stands and A8 on is kept.

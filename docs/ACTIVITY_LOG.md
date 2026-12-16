@@ -1472,3 +1472,11 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   The evaluator now calls `set_activation_quant(model, bool(flag))` in both
   directions. Job `20113` evaluates the retained b12/step1600 with A8 OFF
   (`scripts/eval_b12_actoff.pbs`) to measure the corrected operating point.
+
+- **A8-off diagnostic result (2026-12-16).** b12/step1600 with A8 OFF:
+  **16.21 clean / 20.34 other** (CER 7.81/8.42, loops 0/3) vs 15.15/18.98
+  with A8 ON. The retained checkpoint performs better under the evaluator's
+  A8-on default, so the protocol of record keeps A8 on. The evaluator default
+  is now `--activation-quant 1` (honest JSON provenance); `0` is a working
+  diagnostic. Prior arm numbers (R5–R8) were all measured with the effective
+  A8-on default and remain mutually comparable.
