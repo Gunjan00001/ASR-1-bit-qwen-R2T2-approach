@@ -1451,3 +1451,24 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   resolved by adopting exact-Q semantics. CPU RTF < 1 needs a SIMD kernel; no
   speed claim. **R4–R8 are now complete**; consolidated status:
   `docs/frontier_status_2026-12.md`.
+
+## 2026-12-16 — CPU RTF pass + activation-quant flag mismatch
+
+- **Profile of the 0.6B ternary on CPU (320 ms, 16 threads):** RTF **14.58**;
+  `_quantized_weight()` (re-quantizing every BitLinear weight on every token
+  forward, 20 972 calls for one utterance) was **81.5 s of 101 s**. Real
+  `F.linear` was 8.8 s.
+- **Fix:** `materialize_effective_weights` and the packed loader set
+  `_effective_cached`, and `BitLinear.forward` uses the exact-Q matrix
+  directly. Microbench (16 tokens, same process): 2048x2048 9.2 → 0.4 ms
+  (23.5×), 6144x2048 58.5 → 1.2 ms (47×). End-to-end CPU (16 threads, shared
+  login node, load avg ~375): RTF 14.58 → **1.57** then **1.24** with
+  activation quant off; WER unchanged on the probe (11.76 / 11.11 CER).
+- **Activation-quant flag bug (found by profiling):** `BitLinear.__init__`
+  defaults `quantize_activations=True`, while the trainer default is
+  `--activation-quant 0` (OFF), and `eval_streaming.py` only ever called
+  `set_activation_quant(True)`. Therefore every baseline-style evaluation ran
+  with A8 **ON** although those checkpoints were trained with A8 **OFF**.
+  The evaluator now calls `set_activation_quant(model, bool(flag))` in both
+  directions. Job `20113` evaluates the retained b12/step1600 with A8 OFF
+  (`scripts/eval_b12_actoff.pbs`) to measure the corrected operating point.
