@@ -49,3 +49,32 @@ def test_materialize_effective_weights_replaces_shadow_with_exact_q():
     assert count == 1
     assert torch.equal(layer.weight, expected)
     assert layer.alpha == 1.0
+
+
+def test_materialized_forward_uses_cached_effective_weight():
+    import torch.nn.functional as F
+
+    torch.manual_seed(0)
+    layer = BitLinear(16, 8, bit_width=1.58, learnable_scale=True, quantize_activations=False)
+    with torch.no_grad():
+        layer.weight.copy_(torch.randn_like(layer.weight) * 0.1)
+        layer.weight_scale.fill_(torch.tensor(0.01).log())
+    materialize_effective_weights(layer)
+    assert layer._effective_cached is True
+    x = torch.randn(3, 16)
+    out = layer(x)
+    assert torch.equal(out, F.linear(x, layer.weight, layer.bias))
+
+
+def test_quantized_weight_not_recomputed_when_cached(monkeypatch):
+    import asr1bit.bitlinear as bl
+
+    layer = BitLinear(8, 4, bit_width=1.58, learnable_scale=True, quantize_activations=False)
+    materialize_effective_weights(layer)
+
+    def boom(*args, **kwargs):  # pragma: no cover - must not be called
+        raise AssertionError("quantizer called on a cached effective weight")
+
+    monkeypatch.setattr(bl, "quantize_ternary", boom)
+    monkeypatch.setattr(bl, "dequantize_weights", boom)
+    layer(torch.randn(2, 8))

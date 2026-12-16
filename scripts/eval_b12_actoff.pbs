@@ -1,0 +1,45 @@
+#!/bin/bash
+#PBS -N asr1bit-b12aoff
+#PBS -q gpu
+#PBS -l select=1:ncpus=1:ngpus=1:mem=64gb
+#PBS -l walltime=08:00:00
+#PBS -j oe
+#
+# Baseline evaluation with the SAME activation-quantization setting it was
+# trained with (OFF). The evaluator's BitLinear default is activation quant ON,
+# and eval_streaming previously only ever called set_activation_quant(True) when
+# --activation-quant 1 was passed; the flag is now honoured in both directions.
+#
+#   qsub scripts/eval_b12_actoff.pbs
+#
+# Outputs: artifacts/stage1/streaming_b12_actoff_320_n50_{clean,other}.json
+
+set -u
+unset CUDA_VISIBLE_DEVICES
+
+ROOT="/home/jiit_992401210050/Desktop/ASR 1bit qwen"
+cd "$ROOT" || exit 1
+export PYTHONPATH="$ROOT/src" TOKENIZERS_PARALLELISM=false HF_HOME=/tmp/asr1bit/hf
+PY=/home/jiit_992401210050/miniconda3/bin/python
+LOG=artifacts/stage3/eval_b12_actoff.log
+CKPT=data/checkpoints/qat_stream_aligned17b12/step1600.pt
+
+if [ -d /tmp/asr1bit/models/Qwen3-ASR-1.7B ]; then
+  MODEL=/tmp/asr1bit/models/Qwen3-ASR-1.7B
+else
+  MODEL=Qwen/Qwen3-ASR-1.7B
+fi
+
+PICK=$(bash scripts/pick_gpu_wait.sh 30000 "${PICK_WAIT_MIN:-120}") || exit 0
+export CUDA_VISIBLE_DEVICES="${EVAL_GPU:-$PICK}"
+
+for SPLIT in clean other; do
+  echo "=== b12 step1600, activation quant OFF: $SPLIT @320ms ===" | tee -a "$LOG"
+  "$PY" scripts/eval_streaming.py --model "$MODEL" \
+    --checkpoint "$CKPT" --policy decoder_attn_ffn --bit-width 1.58 \
+    --activation-quant 0 \
+    --chunk-ms 320 --n 50 --config "$SPLIT" --conditions quantized \
+    --max-new-tokens 32 --unfixed-token-num 5 --lsp-margin-words 3 --lsp-truncate-loops 1 \
+    --out "artifacts/stage1/streaming_b12_actoff_320_n50_${SPLIT}.json" 2>&1 | tee -a "$LOG"
+  [ "${PIPESTATUS[0]}" -ne 0 ] && exit 3
+done

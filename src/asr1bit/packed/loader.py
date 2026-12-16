@@ -113,6 +113,8 @@ def apply_packed_to_model(packed: PackedCheckpoint, model: nn.Module) -> LoadRep
             module.weight.copy_(effective)
             module.alpha = 1.0
             module.stochastic = False
+            # Exact-Q inference: use the restored matrix directly.
+            module._effective_cached = True
 
         for entry in packed.nonternary:
             value = packed.read_nonternary(entry)

@@ -279,10 +279,14 @@ def main() -> int:
                     flush=True,
                 )
     model.to(args.device)
+    if args.activation_quant and args.ptq_plan:
+        raise ValueError("--activation-quant applies to BitLinear checkpoints, not PTQ")
+    # Honour the flag in both directions: BitLinear defaults to activation
+    # quantization ON at construction, while the training default is OFF. A
+    # baseline checkpoint trained without `--activation-quant` must therefore
+    # be evaluated with activations off (matching its training config).
+    quantized = set_activation_quant(model, bool(args.activation_quant))
     if args.activation_quant:
-        if args.ptq_plan:
-            raise ValueError("--activation-quant applies to BitLinear checkpoints, not PTQ")
-        quantized = set_activation_quant(model, True)
         print(f"activation quantization ON for {quantized} BitLinear layers", flush=True)
 
     exclude_ids: set[str] = set()

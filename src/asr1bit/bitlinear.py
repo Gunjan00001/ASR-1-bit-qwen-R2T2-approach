@@ -77,6 +77,10 @@ class BitLinear(nn.Module):
         # R5 quantizer variants (ternary only). ``ternary_offset`` dequantizes
         # gamma*q + mu with the per-group mean mu; ``ternary_init`` selects the
         # starting grid (one-shot mean|W| or iterative ternary fitting).
+        # Inference cache: when ``weight`` has been replaced by its exact
+        # effective Q (materialize_effective_weights / packed loader), the
+        # forward uses it directly instead of re-quantizing every call.
+        self._effective_cached = False
         self.ternary_offset = ternary_offset
         if ternary_init not in _TERNARY_INITS:
             raise ValueError(
@@ -150,6 +154,8 @@ class BitLinear(nn.Module):
             self.weight_scale.copy_(value.clamp(min=1e-8).log())
 
     def _quantized_weight(self) -> torch.Tensor:
+        if self._effective_cached:
+            return self.weight
         if self.learnable_scale:
             gamma = self.gamma()
             round_stochastic = self.stochastic and self.training
@@ -207,6 +213,9 @@ class BitLinear(nn.Module):
         if self.quantize_activations:
             quantized = absmax_quantize_activations(x)
             x = x + (quantized - x).detach()
+        if self._effective_cached:
+            # ``weight`` is already the exact effective Q (no shadow math).
+            return F.linear(x, self.weight, self.bias)
         return F.linear(x, self._quantized_weight(), self.bias)
 
     @classmethod
@@ -273,5 +282,7 @@ def materialize_effective_weights(model: nn.Module) -> int:
             module.weight.copy_(effective)
             module.alpha = 1.0
             module.stochastic = False
+            # Exact-Q forward from here on: skip per-call re-quantization.
+            module._effective_cached = True
             count += 1
     return count
