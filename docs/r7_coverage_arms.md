@@ -74,10 +74,10 @@ Control b12/step1600: **15.1483 / 18.9773**, loops 0 / 4. Bound for accept:
 | **E2 emb6** | 15.042 | −0.11 | 19.545 | **+0.57** | 0 / 6 | 1.151 GB (−25.2%) | reject |
 | **E3 encattn** | 15.254 | +0.11 | 19.659 | **+0.68** | 0 / 2 | 1.439 GB (−6.5%) | reject |
 | **E4 encg128** | 14.619 | −0.53 | 20.227 | **+1.25** | 0 / 4 | 1.238 GB (−19.6%) | reject |
-| E4 encffn | pending (`20210`) | | | | | 1.338 GB (−13.1%) | |
+| **E4 encffn** | 14.725 | −0.42 | 19.773 | **+0.80** | 0 / 3 | 1.338 GB (−13.1%) | reject |
 
-**Verdict.** No arm is within the +0.5 `other` bound — `other` regresses by
-+0.57 to +1.25 across every coverage extension. Some also increase loops
+**Verdict (final, five of five).** No arm is within the +0.5 `other` bound —
+`other` regresses by +0.57 to +1.25 across every coverage extension. Some also increase loops
 (emb8 clean 0→4; emb6 other 4→6). **Reject all four; E6 is not launched** (the
 preregistered rule only runs the combination from arms that pass individually).
 The pattern matches R7a (full encoder per-channel INT8: +1.47 `other`) and R5a:

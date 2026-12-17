@@ -1512,3 +1512,9 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   (+0.57), encattn 15.25/19.66 (+0.68), encg128 14.62/20.23 (+1.25; best clean
   −0.53). Sizes: 1.229 / 1.151 / 1.439 / 1.238 GB. Rejected; E6 not launched.
   `encffn` queued as `20210`.
+
+- **R7-E closed (2026-12-17).** `encffn` (encoder FFN-only INT8, 1.338 GB):
+  14.725 / 19.773 — clean −0.42, other **+0.80** → reject. Five of five coverage
+  arms fail the +0.5 `other` bound (emb8 +1.14, emb6 +0.57, encattn +0.68,
+  encg128 +1.25, encffn +0.80). Coverage of the non-ternary 81.7% is measured
+  and not adopted; retained 1.540 GB artifact stands.
