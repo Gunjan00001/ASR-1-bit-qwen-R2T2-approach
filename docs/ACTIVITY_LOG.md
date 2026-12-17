@@ -1529,3 +1529,9 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   `data/qat_mixed960_train_n40000.json`.
 - Preregistered `docs/r10_data_scale.md` (D1: identical b12 recipe/counts,
   only the data pool changes) and added `scripts/qat_stream_r10_d1.pbs`.
+
+- **R10-D1 cache slice.** The 40k cache would need >64 GB host RAM (queue
+  rejects `mem=128gb`); the recipe only reads the first 6 000 utts
+  (`aligned-n 6000`, `train-n 2400`), so D1 uses
+  `data/qat_mixed960_train_n6000.pt` (first 6 000 after the seed-0 shuffle,
+  both sources). Launcher: `mem=64gb`, `ncpus=1`.

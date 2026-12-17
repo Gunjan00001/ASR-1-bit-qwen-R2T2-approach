@@ -1,16 +1,18 @@
 #!/bin/bash
 #PBS -N asr1bit-r10d1
 #PBS -q gpu
-#PBS -l select=1:ncpus=2:ngpus=1:mem=128gb
+#PBS -l select=1:ncpus=1:ngpus=1:mem=64gb
 #PBS -l walltime=12:00:00
 #PBS -j oe
 #PBS -o /home/jiit_992401210050/stream_r10_d1.out
 #
 # R10-D1 — data pool from unseen domains (docs/r10_data_scale.md).
 # Identical to the retained b12 recipe (same counts, steps, lr, delay, mix,
-# teacher, cadence) except the training cache is a shuffled 40 000-utterance
-# pool of 20k clean/train.360 + 20k other/train.500 instead of train-clean-100.
-# New aligned utterance set -> the job aligns the first 6 000 in-job (~80 min).
+# teacher, cadence) except the training cache is the first 6 000 utterances of
+# a shuffled 40 000-utterance pool (20k clean/train.360 + 20k other/train.500)
+# instead of train-clean-100; aligned-n=6000 / train-n=2400 therefore draw a
+# mix of both unseen-domain sources. New aligned utterance set -> the job aligns
+# the first 6 000 in-job (~80 min).
 #
 # Submit: qsub scripts/qat_stream_r10_d1.pbs
 
@@ -31,7 +33,7 @@ if [ -d /tmp/asr1bit/models/Qwen3-ASR-1.7B ]; then
 else
   MODEL=Qwen/Qwen3-ASR-1.7B
 fi
-CACHE="$ROOT/data/qat_mixed960_train_n40000.pt"
+CACHE="$ROOT/data/qat_mixed960_train_n6000.pt"
 [ -f "$CACHE" ] || { echo "missing cache $CACHE" >&2; exit 3; }
 
 PICK=$(bash scripts/pick_gpu_wait.sh 45000 "${PICK_WAIT_MIN:-120}") || exit 0

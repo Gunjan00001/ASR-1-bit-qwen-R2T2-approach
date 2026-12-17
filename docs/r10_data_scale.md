@@ -21,11 +21,14 @@ targets (stride 2, lookahead 0 ms), mix 0.5, `op_max_samples 2400`,
 
 ## R10-D1 — new-domain data pool (single variable: training data)
 
-- **Cache:** `data/qat_mixed960_train_n40000.pt` — 20 000 utts from
-  `clean/train.360` + 20 000 from `other/train.500`, deterministically shuffled
-  (seed 0); local-parquet build with `scripts/build_qat_mix_cache.py`
-  (source shards downloaded from `openslr/librispeech_asr`). Expected ≈ 40 000
-  utts ≈ 110–125 h, bf16-exact float32 audio at 16 kHz.
+- **Cache:** `data/qat_mixed960_train_n6000.pt` — the first 6 000 utts of a
+  40 000-utterance pool (20 000 from `clean/train.360` + 20 000 from
+  `other/train.500`, shuffled seed 0; local-parquet build with
+  `scripts/build_qat_mix_cache.py`, source shards downloaded from
+  `openslr/librispeech_asr`). The 6 000-utt slice is what the recipe reads
+  (`aligned-n 6000`, `train-n 2400`); it fits the 64 GB job RAM. The full
+  40 000-utt / 136.98 h cache stays at `data/qat_mixed960_train_n40000.pt` for
+  the D2 follow-up.
 - **Same as b12 except the cache:** `--aligned-n 6000`, `--train-n 2400`,
   `--op-max-samples 2400`, mix 0.5, aligned stride/lookahead, steps, lr,
   delay, teacher, eval cadence all unchanged. The first 6 000 aligned utts and
