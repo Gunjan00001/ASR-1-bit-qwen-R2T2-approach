@@ -102,6 +102,9 @@ arXiv 2607.21075).
   the control (`17802`) collapsed late (20-utt guardrail ≈2 270–2 298, CE ≈3.2);
   the rollout recipe itself is unstable at 1.7B, so the objective is untested.
   See [`docs/r6_r9_arms.md`](r6_r9_arms.md).
+- **R7 (closed, all rejected):** coverage of the non-ternary 81.7% — R7a and
+  the R7-E arms (emb8/emb6/encattn/encffn/encg128) all fail the +0.5 `other`
+  bound (see `docs/r7_coverage_arms.md`). Retained 1.540 GB artifact stands.
 - **R7a (rejected, frontier point recorded):** encoder INT8 PTQ + ternary
   decoder → **14.94 / 20.45** at **≈1.238 GB** (base 1.540 GB canonical).
   Clean −0.21, other +1.47 (outside the +0.5 bound). 19.6% smaller; not
