@@ -536,3 +536,17 @@ class TestWordsCache:
 class _FakeProcessor:
     def apply_chat_template(self, messages, add_generation_prompt=True, tokenize=False):
         return "<|prompt|>"
+
+
+def test_words_cache_autosave_persists_partial_progress(tmp_path):
+    from asr1bit.train.aligned_cache import WordsCache
+
+    cache = WordsCache("k-autosave", directory=tmp_path, autosave_every=2)
+    cache.put(0, [("HELLO", 0.0, 0.5)])
+    assert not (tmp_path / "k-autosave.json").exists()
+    cache.put(1, [("WORLD", 0.5, 1.0)])
+    assert (tmp_path / "k-autosave.json").exists()
+    resumed = WordsCache("k-autosave", directory=tmp_path)
+    assert resumed.get(0)[0].text == "HELLO"
+    assert resumed.get(1)[0].text == "WORLD"
+    assert resumed.get(2) is None

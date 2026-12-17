@@ -522,7 +522,11 @@ def main() -> int:
         # Cache the aligner's words (the expensive part) so retries and re-runs
         # with the same utterance set never pay it twice. Keyed by the exact
         # utterance set + aligner model, so a stale hit is impossible.
-        words_cache = WordsCache(utts_key(aligned_utts, DEFAULT_ALIGNER_MODEL))
+        # Autosave every 50 utts: the aligner pass is hours long and has been
+        # lost to job kills before; a partial JSON resumes on the next launch.
+        words_cache = WordsCache(
+            utts_key(aligned_utts, DEFAULT_ALIGNER_MODEL), autosave_every=50
+        )
         aligner = Qwen3ForcedAligner.from_pretrained(DEFAULT_ALIGNER_MODEL)
         align_started = time.perf_counter()
 

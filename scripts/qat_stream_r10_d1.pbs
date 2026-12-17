@@ -39,6 +39,15 @@ CACHE="$ROOT/data/qat_mixed960_train_n6000.pt"
 PICK=$(bash scripts/pick_gpu_wait.sh 45000 "${PICK_WAIT_MIN:-120}") || exit 0
 export CUDA_VISIBLE_DEVICES="${QAT_GPU:-$PICK}"
 
+# Resume mid-training if a previous launch was killed; else start from the
+# deep 9.85 base exactly like b12.
+if [ -f data/checkpoints/qat_stream_r10_d1/last.pt ]; then
+  INIT_ARGS=(--resume data/checkpoints/qat_stream_r10_d1/last.pt)
+  echo "resuming from data/checkpoints/qat_stream_r10_d1/last.pt"
+else
+  INIT_ARGS=(--init-from data/checkpoints/qat_17b_recover7/last.pt)
+fi
+
 {
   echo "=== host $(hostname) | GPU $CUDA_VISIBLE_DEVICES | $(date) | R10-D1 ==="
   nvidia-smi --query-gpu=index,name,memory.used,utilization.gpu --format=csv,noheader
@@ -49,7 +58,7 @@ export CUDA_VISIBLE_DEVICES="${QAT_GPU:-$PICK}"
   --policy decoder_attn_ffn \
   --bit-width 1.58 \
   --learnable-scale 1 \
-  --init-from data/checkpoints/qat_17b_recover7/last.pt \
+  "${INIT_ARGS[@]}" \
   --aligned-targets 1 \
   --aligned-n 6000 \
   --aligned-lookahead-ms 0 \

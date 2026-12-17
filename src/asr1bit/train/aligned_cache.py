@@ -44,10 +44,12 @@ def utts_key(utterances, aligner_model: str) -> str:
 class WordsCache:
     """Align words per utterance, persisted as JSON so retries are cheap."""
 
-    def __init__(self, key: str, directory: Path | None = None):
+    def __init__(self, key: str, directory: Path | None = None, autosave_every: int = 0):
         self.dir = Path(directory or CACHE_DIR)
         self.path = self.dir / f"{key}.json"
         self._entries: dict[str, list[list[float]]] | None = None
+        self.autosave_every = max(0, int(autosave_every))
+        self._unsaved = 0
 
     def _load(self) -> dict[str, list[list[float]]]:
         if self._entries is not None:
@@ -77,9 +79,15 @@ class WordsCache:
                 w, s, e = item
                 rows.append([w, float(s), float(e)])
         self._load()[str(index)] = rows
+        self._unsaved += 1
+        if self.autosave_every and self._unsaved >= self.autosave_every:
+            self.save()
 
     def save(self) -> None:
         if self._entries is None:
             return
         self.dir.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(self._entries))
+        tmp = self.path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(self._entries))
+        tmp.replace(self.path)
+        self._unsaved = 0

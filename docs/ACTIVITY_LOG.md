@@ -1535,3 +1535,9 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   (`aligned-n 6000`, `train-n 2400`), so D1 uses
   `data/qat_mixed960_train_n6000.pt` (first 6 000 after the seed-0 shuffle,
   both sources). Launcher: `mem=64gb`, `ncpus=1`.
+
+- **R10-D1 killed at ~5.5 h (`20353`, exit 271) mid-alignment** (5,300/6,000,
+  3.7 s/utt under contention). The aligner word cache saved only at the end,
+  so all progress was lost. Fix: `WordsCache(autosave_every=50)` with atomic
+  save (`tmp` + replace) in the trainer; launcher now `--resume`s `last.pt` if
+  present. Test added. Relaunching.
