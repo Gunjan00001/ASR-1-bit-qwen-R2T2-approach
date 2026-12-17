@@ -29,6 +29,7 @@ from asr1bit.bitlinear import materialize_effective_weights
 from asr1bit.data.load import iter_librispeech
 from asr1bit.eval.wer import corpus_cer, corpus_wer
 from asr1bit.packed.qwen_model import load_packed_model
+from asr1bit.ptq.embedding import quantize_tied_embeddings
 from asr1bit.ptq.inference import load_ptq_plan, replace_ptq_layers
 from asr1bit.qwen import backends
 from asr1bit.qwen.stream import LSPState
@@ -87,6 +88,12 @@ def parse_args() -> argparse.Namespace:
              "quantization on every BitLinear layer. 0 = disable it (diagnostic; "
              "measured worse on the retained b12 checkpoint: 16.21/20.34 vs "
              "15.15/18.98), scripts/eval_b12_actoff.pbs.",
+    )
+    p.add_argument(
+        "--embed-quant-bits", type=int, default=0,
+        help="R7 coverage: 0 = off (default); 6 or 8 = symmetric per-vocab-row "
+             "fake-quant of the tied token embedding / LM head (weights are "
+             "quantize-dequantized in place before evaluation).",
     )
     p.add_argument(
         "--fp16-layers-file", default=None,
@@ -281,8 +288,15 @@ def main() -> int:
                     flush=True,
                 )
     model.to(args.device)
-    if args.activation_quant and args.ptq_plan:
-        raise ValueError("--activation-quant applies to BitLinear checkpoints, not PTQ")
+    embed_report = None
+    if args.embed_quant_bits:
+        embed_report = quantize_tied_embeddings(model, args.embed_quant_bits)
+        print(f"embedding quant: {embed_report}", flush=True)
+    if args.activation_quant and args.ptq_plan and not args.checkpoint:
+        raise ValueError(
+            "--activation-quant applies to BitLinear checkpoints; a pure PTQ plan "
+            "has no BitLinear layers"
+        )
     # Honour the flag in both directions (the default is 1 = protocol of
     # record). Previously only True was ever applied; --activation-quant 0 was
     # a no-op. The training default is A8-off, yet the retained b12 checkpoint
@@ -335,6 +349,8 @@ def main() -> int:
         "ternary_offset": bool(args.ternary_offset),
         "ternary_init": args.ternary_init,
         "activation_quant": bool(args.activation_quant),
+        "embed_quant_bits": args.embed_quant_bits or None,
+        "embed_quant_report": embed_report,
         "max_new_tokens": args.max_new_tokens,
         "materialize_effective": bool(args.materialize_effective),
         "streaming_backend": "transformers/portable ChunkedStreamer",

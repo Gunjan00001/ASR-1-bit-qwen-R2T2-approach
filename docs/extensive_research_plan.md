@@ -103,8 +103,9 @@ arXiv 2607.21075).
   the rollout recipe itself is unstable at 1.7B, so the objective is untested.
   See [`docs/r6_r9_arms.md`](r6_r9_arms.md).
 - **R7a (rejected, frontier point recorded):** encoder INT8 PTQ + ternary
-  decoder → **14.94 / 20.45** at **≈1.93 GB**. Clean −0.21, other +1.47
-  (outside the +0.5 bound). 13.5% smaller; not promoted. See
+  decoder → **14.94 / 20.45** at **≈1.238 GB** (base 1.540 GB canonical).
+  Clean −0.21, other +1.47 (outside the +0.5 bound). 19.6% smaller; not
+  promoted. See
   [`docs/r6_r9_arms.md`](r6_r9_arms.md).
 - **R6–R9:** full preregistration in [`docs/r6_r9_arms.md`](r6_r9_arms.md).
 - **R6 (preregistered, not launched):** prefix-state supervision — distil on the

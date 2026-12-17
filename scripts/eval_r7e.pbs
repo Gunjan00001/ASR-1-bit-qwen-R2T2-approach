@@ -1,0 +1,81 @@
+#!/bin/bash
+#PBS -N asr1bit-r7e
+#PBS -q gpu
+#PBS -l select=1:ncpus=1:ngpus=1:mem=64gb
+#PBS -l walltime=08:00:00
+#PBS -j oe
+#
+# R7 coverage arms (docs/r7_coverage_arms.md): embedding/LM-head quantization
+# and encoder subset/group INT8 coverage on the retained b12 step1600 decoder.
+#
+#   qsub -v ARM=emb8      scripts/eval_r7e.pbs   # E1 embedding INT8
+#   qsub -v ARM=emb6      scripts/eval_r7e.pbs   # E2 embedding INT6
+#   qsub -v ARM=encattn   scripts/eval_r7e.pbs   # E3 encoder attention only
+#   qsub -v ARM=encffn    scripts/eval_r7e.pbs   # E4 encoder FFN only
+#   qsub -v ARM=encg128   scripts/eval_r7e.pbs   # E5 encoder per-group 128
+#   E6 combine: ARM=custom with EMB_BITS / PTQ_PLAN / PTQ_GRANULARITY /
+#               PTQ_GROUP_SIZE / OUT_TAG
+#
+# Outputs: artifacts/stage1/streaming_r7_e_<tag>_320_n50_{clean,other}.json
+
+set -u
+unset CUDA_VISIBLE_DEVICES
+
+ARM="${ARM:-emb8}"
+CKPT=data/checkpoints/qat_stream_aligned17b12/step1600.pt
+
+# For ARM=custom the caller supplies EMB_BITS / PTQ_PLAN / PTQ_GRANULARITY /
+# PTQ_GROUP_SIZE / OUT_TAG through `qsub -v` (captured before we reset below).
+EMB_ENV="${EMB_BITS:-}"
+PLAN_ENV="${PTQ_PLAN:-}"
+GRAN_ENV="${PTQ_GRANULARITY:-}"
+GS_ENV="${PTQ_GROUP_SIZE:-}"
+
+EMB_BITS=""
+PTQ_PLAN=""
+PTQ_GRANULARITY="per_channel"
+PTQ_GROUP_SIZE="0"
+case "$ARM" in
+  emb8)    EMB_BITS=8 ;;
+  emb6)    EMB_BITS=6 ;;
+  encattn) PTQ_PLAN=artifacts/stage1/ptq_encoder8_attn_plan.json ;;
+  encffn)  PTQ_PLAN=artifacts/stage1/ptq_encoder8_ffn_plan.json ;;
+  encg128) PTQ_PLAN=artifacts/stage1/ptq_encoder8_plan.json
+           PTQ_GRANULARITY=per_group; PTQ_GROUP_SIZE=128 ;;
+  custom)  EMB_BITS="$EMB_ENV"
+           PTQ_PLAN="$PLAN_ENV"
+           [ -n "$GRAN_ENV" ] && PTQ_GRANULARITY="$GRAN_ENV"
+           [ -n "$GS_ENV" ] && PTQ_GROUP_SIZE="$GS_ENV" ;;
+  *) echo "unknown ARM=$ARM" >&2; exit 2 ;;
+esac
+TAG="${OUT_TAG:-r7_e_${ARM}}"
+
+ROOT="/home/jiit_992401210050/Desktop/ASR 1bit qwen"
+cd "$ROOT" || exit 1
+export PYTHONPATH="$ROOT/src" TOKENIZERS_PARALLELISM=false HF_HOME=/tmp/asr1bit/hf
+PY=/home/jiit_992401210050/miniconda3/bin/python
+LOG="artifacts/stage3/eval_${TAG}.log"
+
+if [ -d /tmp/asr1bit/models/Qwen3-ASR-1.7B ]; then
+  MODEL=/tmp/asr1bit/models/Qwen3-ASR-1.7B
+else
+  MODEL=Qwen/Qwen3-ASR-1.7B
+fi
+
+PICK=$(bash scripts/pick_gpu_wait.sh 30000 "${PICK_WAIT_MIN:-120}") || exit 0
+export CUDA_VISIBLE_DEVICES="${EVAL_GPU:-$PICK}"
+
+for SPLIT in clean other; do
+  echo "=== R7 coverage $TAG: $SPLIT @320ms ===" | tee -a "$LOG"
+  ARGS=(--model "$MODEL" --checkpoint "$CKPT" --policy decoder_attn_ffn --bit-width 1.58
+        --chunk-ms 320 --n 50 --config "$SPLIT" --conditions quantized
+        --max-new-tokens 32 --unfixed-token-num 5 --lsp-margin-words 3 --lsp-truncate-loops 1
+        --out "artifacts/stage1/streaming_${TAG}_320_n50_${SPLIT}.json")
+  [ -n "$EMB_BITS" ] && ARGS+=(--embed-quant-bits "$EMB_BITS")
+  if [ -n "$PTQ_PLAN" ]; then
+    ARGS+=(--ptq-plan "$PTQ_PLAN" --ptq-target-bits 8.0
+           --ptq-granularity "$PTQ_GRANULARITY" --ptq-group-size "$PTQ_GROUP_SIZE")
+  fi
+  "$PY" scripts/eval_streaming.py "${ARGS[@]}" 2>&1 | tee -a "$LOG"
+  [ "${PIPESTATUS[0]}" -ne 0 ] && exit 3
+done

@@ -9,7 +9,9 @@ algorithm at 320 ms, greedy, 32 tokens/chunk, LSP margin 3 + loop truncation,
 ## Headline
 
 The **retained operating point is unchanged**: ternary
-`qat_stream_aligned17b12/step1600` at **15.15 clean / 18.98 other** (2.232 GB).
+`qat_stream_aligned17b12/step1600` at **15.15 clean / 18.98 other**
+(**1.540 GB** canonical Base-3 artifact; the historical 2.232 GB figure
+double-counted the tied embedding — see `docs/base3_compression_analysis.md`).
 No R5–R7 arm is promoted. The two genuinely new measurements are a *free*
 frontier point (PTQ-8 at 1000 ms, full splits) and a *smaller* hybrid whose
 `other` split is outside bound.
@@ -22,7 +24,7 @@ frontier point (PTQ-8 at 1000 ms, full splits) and a *smaller* hybrid whose
 | fp16 reference (50 utt) | 320 ms | 1.48 | 4.66 | 50 | ~3.4 GB |
 
 PTQ-8 is fp16-class on both full splits. It is a packaging/serving result: at
-3.29 GB it barely compresses versus fp16. The frontier between ternary (2.23 GB
+3.29 GB it barely compresses versus fp16. The frontier between ternary (1.54 GB
 → 15 WER) and 8-bit (3.29 GB → 2 WER) remains a cliff: per-group 4-bit and
 2.5-bit both collapse.
 
@@ -52,11 +54,12 @@ further rollout arms until the late collapse is diagnosed.
 
 | point | clean | other | size |
 |---|---:|---:|---:|
-| ternary decoder (control) | 15.15 | 18.98 | 2.232 GB |
-| + encoder INT8 (144 proj) | **14.94** | 20.45 | **≈1.93 GB** |
+| ternary decoder (control) | 15.15 | 18.98 | 1.540 GB |
+| + encoder INT8 (144 proj) | **14.94** | 20.45 | **≈1.238 GB** |
 
-Clean −0.21, other **+1.47** (bound was +0.5) → reject. The hybrid is 13.5%
-smaller and is the first point measured below 2.23 GB. A calibration or
+Clean −0.21, other **+1.47** (bound was +0.5) → reject. The hybrid is **19.6%
+smaller** (302 M encoder params at 1 byte vs 2: −302 MB) and is the first point
+measured below the canonical 1.540 GB artifact. A calibration or
 partial-coverage variant is a new preregistration, not a dose sweep.
 
 ## R8 — exact-Q semantics (reference measured, parity running)

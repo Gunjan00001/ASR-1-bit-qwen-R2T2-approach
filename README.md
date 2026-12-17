@@ -21,7 +21,8 @@ published streaming quality on CPU/edge.
 >
 > **Frontier line (2026-12-03):** R4–R8 are measured — PTQ-8 is fp16-class on
 > the full splits (1.997 / 4.144 at 1000 ms, ~3.29 GB); the ternary quantizer
-> geometry arms were rejected; encoder-INT8 reaches ≈1.93 GB at 14.94 / 20.45
+> geometry arms were rejected; encoder-INT8 reaches ≈1.24 GB (canonical 1.540 GB
+> base) at 14.94 / 20.45
 > (rejected on `other`). Report:
 > [`docs/frontier_status_2026-12.md`](docs/frontier_status_2026-12.md).
 
