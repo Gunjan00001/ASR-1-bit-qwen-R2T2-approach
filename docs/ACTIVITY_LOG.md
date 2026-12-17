@@ -1506,3 +1506,9 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   + `scripts/eval_r7e.pbs`. 10 new tests; suite 548 passed; ruff clean.
 - **Queued:** `20173` emb8, `20174` emb6, `20175` encattn, `20176` encg128
   (each runs 50-utt clean+other). `encffn` follows when a slot frees.
+
+- **R7-E results (2026-12-17).** All four evaluated coverage arms fail the
+  both-splits bound (≤+0.5): emb8 15.25/20.11 (+1.14 other), emb6 15.04/19.55
+  (+0.57), encattn 15.25/19.66 (+0.68), encg128 14.62/20.23 (+1.25; best clean
+  −0.53). Sizes: 1.229 / 1.151 / 1.439 / 1.238 GB. Rejected; E6 not launched.
+  `encffn` queued as `20210`.

@@ -62,3 +62,29 @@ use the canonical 1.540 GB artifact.
 One evaluation per arm; no bit-width sweep beyond INT8/INT6. If neither
 embedding bit-width passes, do not sweep INT4. If no encoder subset/grouping
 passes, close encoder PTQ and record the coverage frontier as measured.
+
+## Results (2026-12-17) — all four evaluated arms REJECT
+
+Control b12/step1600: **15.1483 / 18.9773**, loops 0 / 4. Bound for accept:
+≤ 15.648 clean and ≤ 19.477 other, loops not increased.
+
+| arm | clean | ΔC | other | ΔO | loops c/o | artifact | verdict |
+|---|---:|---:|---:|---:|---:|---:|---|
+| **E1 emb8** | 15.254 | +0.11 | 20.114 | **+1.14** | 4 / 2 | 1.229 GB (−20.2%) | reject |
+| **E2 emb6** | 15.042 | −0.11 | 19.545 | **+0.57** | 0 / 6 | 1.151 GB (−25.2%) | reject |
+| **E3 encattn** | 15.254 | +0.11 | 19.659 | **+0.68** | 0 / 2 | 1.439 GB (−6.5%) | reject |
+| **E4 encg128** | 14.619 | −0.53 | 20.227 | **+1.25** | 0 / 4 | 1.238 GB (−19.6%) | reject |
+| E4 encffn | pending (`20210`) | | | | | 1.338 GB (−13.1%) | |
+
+**Verdict.** No arm is within the +0.5 `other` bound — `other` regresses by
++0.57 to +1.25 across every coverage extension. Some also increase loops
+(emb8 clean 0→4; emb6 other 4→6). **Reject all four; E6 is not launched** (the
+preregistered rule only runs the combination from arms that pass individually).
+The pattern matches R7a (full encoder per-channel INT8: +1.47 `other`) and R5a:
+extending quantization beyond the ternary decoder field consistently costs
+`other` while `clean` holds or improves (best clean −0.53 at encg128).
+
+The tied embedding is the most tolerant of the blocks tried (emb6: clean
+−0.11, other +0.57 at 25% smaller), but still outside the pair rule. Coverage
+of the non-ternary 81.7% is therefore measured, not adopted; no frontier point
+in this sweep is promoted, and the retained 1.540 GB artifact stands.

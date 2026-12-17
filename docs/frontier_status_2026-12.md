@@ -122,3 +122,19 @@ and RTF is now ≈1.4 despite the node being oversubscribed 10×. A clean `<1`
 claim needs a quiet-machine benchmark and/or a decode kernel for the M=1 GEMV
 (`_int_mm` is 2.6–4.2× faster for M≥16 but slower at M=1;
 `_weight_int8pack_mm` is 0.01–0.18× here).
+
+
+## Addendum — 2026-12-17: R7 coverage arms (embeddings + encoder) all rejected
+
+Prereg `docs/r7_coverage_arms.md`. Control 15.1483 / 18.9773; bound +0.5 both splits.
+
+| arm | clean | other | artifact | verdict |
+|---|---:|---:|---:|---|
+| emb8 (tied embedding/LM head INT8) | 15.25 | 20.11 (+1.14) | 1.229 GB | reject |
+| emb6 (INT6) | 15.04 | 19.55 (+0.57) | 1.151 GB | reject |
+| encattn (encoder attention only INT8) | 15.25 | 19.66 (+0.68) | 1.439 GB | reject |
+| encg128 (full encoder per-group 128) | 14.62 | 20.23 (+1.25) | 1.238 GB | reject |
+
+No coverage extension passes the +0.5 `other` bound; the best clean result
+(−0.53) still loses `other`. `encffn` pending; E6 combination not launched by
+the stop rule. The retained operating point is unchanged.
