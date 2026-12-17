@@ -122,3 +122,13 @@ arXiv 2607.21075).
   CPU kernels (bitnet.cpp/ggml-style maddubs) and CPU RTF at 320 ms; this is
   where the "CPU/edge" claim is proven.
 - **R9:** full-split confirmation + write-up for any winner.
+
+## 2026-12-17 — R10 opened (data scale / new-domain pool)
+
+- **R10-D1 (running, `20353`):** identical b12 recipe/counts on the first
+  6 000 utterances of a shuffled 40 000-utt pool from `clean/train.360` +
+  `other/train.500` (unseen speakers/domains; 137 h pool, D1 slice 20.4 h).
+  Prereg: [`docs/r10_data_scale.md`](r10_data_scale.md); launcher
+  `scripts/qat_stream_r10_d1.pbs`; builder `scripts/build_qat_mix_cache.py`.
+- **D2 (declared follow-up only if D1 wins):** `aligned-n 12 000` on the same
+  mixed pool.
