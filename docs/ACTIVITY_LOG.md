@@ -1518,3 +1518,14 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   arms fail the +0.5 `other` bound (emb8 +1.14, emb6 +0.57, encattn +0.68,
   encg128 +1.25, encffn +0.80). Coverage of the non-ternary 81.7% is measured
   and not adopted; retained 1.540 GB artifact stands.
+
+## 2026-12-17 — R10 data scale: mixed clean-360 + other-500 cache built
+
+- Hub streaming was too slow (7.5 s/utt); pre-downloaded 19 parquet shards
+  (~9 GB, ~150 MB/s) and built locally with the new
+  `scripts/build_qat_mix_cache.py` (threaded soundfile decode, seeded shuffle).
+- **`data/qat_mixed960_train_n40000.pt`: 40,000 utts / 136.98 h** (20k
+  clean/train.360 + 20k other/train.500, seed 0), 31.6 GB. Meta in
+  `data/qat_mixed960_train_n40000.json`.
+- Preregistered `docs/r10_data_scale.md` (D1: identical b12 recipe/counts,
+  only the data pool changes) and added `scripts/qat_stream_r10_d1.pbs`.
