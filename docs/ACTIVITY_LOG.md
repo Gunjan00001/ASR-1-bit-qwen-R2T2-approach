@@ -1489,3 +1489,20 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   int8 options probed: `torch._int_mm` 2.6–4.2× at M≥16 but 0.69× at M=1;
   `_weight_int8pack_mm` 0.01–0.18× (unusable). A `<1` claim needs a quiet
   machine and/or an M=1 decode kernel.
+
+## 2026-12-17 — R7 coverage arms (embeddings + encoder) launched
+
+- **Size correction (documentation).** Canonical Base-3 artifact is
+  **1,539,710,262 B (1.540 GB)**; the historical 2.232 GB counted the tied
+  embedding twice (`docs/base3_compression_analysis.md`). R7a encoder-INT8
+  hybrid is **≈1.238 GB** (−19.6%), not 1.93 GB. Corrected in
+  frontier_status / r6_r9_arms / extensive_research_plan / README pointer.
+- **Preregistered** `docs/r7_coverage_arms.md`: E1 emb8 (→1.229 GB),
+  E2 emb6 (→1.151 GB), E3 encattn (→1.439 GB), E4 encffn (→1.338 GB),
+  E5 encg128 (→1.238 GB), E6 combine (≈0.93–1.13 GB).
+- **Implemented** `src/asr1bit/ptq/embedding.py` (per-vocab-row symmetric
+  fake-quant of the tied `embed_tokens`/`lm_head`; alias-safe) +
+  `scripts/eval_streaming.py --embed-quant-bits {6,8}` + encoder subset plans
+  + `scripts/eval_r7e.pbs`. 10 new tests; suite 548 passed; ruff clean.
+- **Queued:** `20173` emb8, `20174` emb6, `20175` encattn, `20176` encg128
+  (each runs 50-utt clean+other). `encffn` follows when a slot frees.
