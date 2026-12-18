@@ -1582,3 +1582,9 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   `20622` R13 pilot (rollout 100 + state-distill F recipe), `20623`/`20624`
   soup S1/S2 evaluations. Soups built (392 tensors each): S1 = b12 step1600 +
   step2000 (0.5/0.5), S2 = b12 step1600 + r10_d1 step2000 (0.5/0.5).
+
+- **OOM retries + stagger (2026-12-21).** `20620` (R12 full), `20622` (R13
+  pilot) OOM'd on the shared GPU (picker race); R11 pilot `20621` passed
+  (100 steps, mask 196 layers/11 452 rows, no abort). Resubmitted staggered
+  100 s apart: `20625` R12 full, `20626` R11 full, `20627` R13 pilot (queued);
+  soup evals `20623`/`20624` still running.
