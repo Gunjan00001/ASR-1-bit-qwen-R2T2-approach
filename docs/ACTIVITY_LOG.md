@@ -1556,3 +1556,19 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   16.949/22.045 (worse both); step2000 14.725/24.659 (clean −0.42, other
   +5.68, loops 0/4). New-domain data does not improve the pair. Per stop rule
   R10 closed, no D2. Artifacts committed.
+
+## 2026-12-21 — R11/R12/R13 mechanisms: code, tests, pilots
+
+- **Implemented** (docs/r11_r12_arms.md, docs/r13_prefix_state.md):
+  R11 outlier-row protection (`outlier_rows` buffer in BitLinear, top-2% rows
+  by L2 norm kept fp, mask persisted in checkpoints, trainer `--outlier-frac`,
+  eval fallback/fields); R12 stochastic precision
+  (`apply_stochastic_precision`, `--stochastic-precision 0.125`); R13
+  prefix-state supervision on the aligned base (state-distill F recipe + 10%
+  student-prefix share from an on-policy rollout, `--prefix-rollout-n`,
+  `--prefix-mix-frac`, helper `mix_prefix_examples`). Launch wrappers
+  `scripts/qat_stream_mech.pbs` and `qat_stream_r13.pbs`; tests in
+  `tests/test_r11_r12_mechanisms.py`; suite 560 passed, ruff clean.
+- **First pilot attempt OOM'd** (`20613`/`20614`): both jobs + two co-tenant
+  jobs landed on GPU 0 (picker race). Retried as `20616`/`20617` with
+  `PICK_WAIT_MIN=300`.
