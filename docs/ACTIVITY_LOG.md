@@ -1541,3 +1541,8 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   so all progress was lost. Fix: `WordsCache(autosave_every=50)` with atomic
   save (`tmp` + replace) in the trainer; launcher now `--resume`s `last.pt` if
   present. Test added. Relaunching.
+
+- **R10-D1 trained (2026-12-18, `20371`, 9 h).** 2 000/2 000 steps;
+  checkpoints 400…2000. In-loop 20-utt guardrail stream 14.82 (control 13.88);
+  offline ternary 11.02. Not decisive — official 50-utt sweep launched as
+  `20457` (states 1600, 2000, then 1200; clean+other) with 12 h walltime.
