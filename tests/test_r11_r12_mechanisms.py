@@ -129,3 +129,26 @@ class TestCliContract:
     def test_eval_defaults(self):
         args = _parse(EVAL, "eval_r11_test", ["eval_streaming.py"])
         assert args.outlier_frac == 0.0
+
+
+def test_mix_prefix_examples_replaces_share_and_keeps_size():
+    from asr1bit.train.samples import mix_prefix_examples, select_evenly
+
+    aligned = [{"id": f"a{i}"} for i in range(100)]
+    rollout = [{"id": f"r{i}"} for i in range(40)]
+    mixed = mix_prefix_examples(aligned, rollout, 0.1)
+    assert len(mixed) == 100
+    prefix = [x for x in mixed if x["id"].startswith("r")]
+    assert len(prefix) == 10
+    assert len([x for x in mixed if x["id"].startswith("a")]) == 90
+    # Deterministic and equal to the evenly-spaced rollout subsample.
+    assert prefix == select_evenly(rollout, 10)
+    # No-op cases.
+    assert mix_prefix_examples(aligned, [], 0.1) == aligned
+    assert mix_prefix_examples(aligned, rollout, 0.0) == aligned
+
+
+def test_trainer_prefix_cli_flags():
+    args = _parse(TRAINER, "trainer_r13_test", ["run_stage1_qat.py", "--steps", "1"])
+    assert args.prefix_rollout_n == 0
+    assert args.prefix_mix_frac == 0.1

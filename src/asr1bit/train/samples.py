@@ -123,3 +123,24 @@ def select_evenly(items: Sequence, n: int) -> list:
         return items
     step = len(items) / float(n)
     return [items[min(len(items) - 1, int(index * step))] for index in range(n)]
+
+
+def mix_prefix_examples(
+    op_examples: Sequence, rollout_examples: Sequence, mix_frac: float
+) -> list:
+    """R13: replace ``mix_frac`` of the op pool with student-prefix examples.
+
+    The aligned pool keeps its total size; the replaced share (deterministic
+    evenly-spaced subsample of the rollout examples) are states the student
+    itself visited during a rollout, so the masked state loss and CE supervise
+    the student's own prefixes rather than only teacher-forced targets.
+    """
+    total = len(op_examples)
+    if total <= 0 or mix_frac <= 0 or not rollout_examples:
+        return list(op_examples)
+    n_prefix = min(round(total * float(mix_frac)), len(rollout_examples))
+    if n_prefix <= 0:
+        return list(op_examples)
+    kept = select_evenly(rollout_examples, n_prefix)
+    base = select_evenly(op_examples, total - len(kept))
+    return base + kept

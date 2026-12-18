@@ -93,7 +93,7 @@ from asr1bit.train.qat import (
     validate_quant_scales,
 )
 from asr1bit.train.qec import QECController
-from asr1bit.train.samples import interleave_with_ratio, select_evenly
+from asr1bit.train.samples import interleave_with_ratio, mix_prefix_examples, select_evenly
 from asr1bit.train.schedules import build_lr_lambda
 from asr1bit.train.state_distill import (
     HiddenStateCapture,
@@ -264,6 +264,16 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--op-chunk-stride", type=int, default=3, help="Keep every Nth mid-stream chunk state.")
     p.add_argument("--op-max-rounds", type=int, default=16,
                    help="Cap rollout rounds per utterance (bounds the O(n^2) re-feed; 0 = no cap).")
+    p.add_argument(
+        "--prefix-rollout-n", type=int, default=0,
+        help="R13: number of utterances to roll out with the student so a share "
+             "of the aligned pool are the student's own prefix states (0 = off).",
+    )
+    p.add_argument(
+        "--prefix-mix-frac", type=float, default=0.1,
+        help="R13: share of the aligned op pool replaced by student-prefix "
+             "rollout examples (used only when --prefix-rollout-n > 0).",
+    )
     p.add_argument("--op-max-samples", type=int, default=2400,
                    help="Cap on the on-policy example pool. NOTE: this also caps the "
                         "*aligned* example pool (the aligned builder shares the pool), so "
@@ -572,6 +582,28 @@ def main() -> int:
         torch.cuda.empty_cache()
         op_utterances = aligned_utts
         op_examples = select_evenly(aligned, args.op_max_samples)
+        if args.prefix_rollout_n > 0:
+            # R13 prefix-state supervision: mix in the student's own prefix
+            # states from an on-policy rollout; the masked state loss and CE
+            # then supervise those states too. Control is the aligned recipe
+            # (state-distill F when --state-distill-weight 0.05 is set).
+            prefix_utts = train_utts[: args.prefix_rollout_n]
+            print(
+                f"prefix-state rollout: {len(prefix_utts)} utts "
+                f"(student prefixes, mix {args.prefix_mix_frac})",
+                flush=True,
+            )
+            rollout_examples = collect_op_examples(
+                args, wrapper, model, teacher_wrapper, prefix_utts
+            )
+            op_examples = mix_prefix_examples(
+                op_examples, rollout_examples, args.prefix_mix_frac
+            )
+            print(
+                f"prefix-state mix: {len(rollout_examples)} rollout examples -> "
+                f"pool {len(op_examples)}",
+                flush=True,
+            )
         train_examples = interleave_with_ratio(standard_examples, op_examples, args.op_mix_frac)
         print(
             f"aligned targets: {len(aligned)} examples -> {len(op_examples)} pooled | "
