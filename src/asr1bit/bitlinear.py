@@ -81,6 +81,9 @@ class BitLinear(nn.Module):
         # effective Q (materialize_effective_weights / packed loader), the
         # forward uses it directly instead of re-quantizing every call.
         self._effective_cached = False
+        # R11 outlier protection: rows (output channels) kept at full precision.
+        # Set by select_outlier_rows(); saved/loaded with checkpoints.
+        self.register_buffer("outlier_rows", torch.empty(0, dtype=torch.long), persistent=False)
         self.ternary_offset = ternary_offset
         if ternary_init not in _TERNARY_INITS:
             raise ValueError(
@@ -199,6 +202,11 @@ class BitLinear(nn.Module):
                 dequantized = dequantized + expand_group_offset(
                     offset, self.weight, self.group_size
                 )
+        if self.outlier_rows.numel():
+            rows = self.outlier_rows.to(self.weight.device)
+            dequantized = torch.index_copy(
+                dequantized, 0, rows, self.weight.index_select(0, rows)
+            )
         # Progressive ramp: alpha=0 is full precision, alpha=1 fully quantized.
         blended = (1.0 - self.alpha) * self.weight + self.alpha * dequantized
         # STE: forward uses the blended value, gradient flows to the shadow.

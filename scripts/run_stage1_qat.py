@@ -73,7 +73,9 @@ from asr1bit.train.model_prep import patch_outer_forward
 from asr1bit.train.onpolicy import (
     collect_op_examples,
 )
+from asr1bit.train.outliers import outlier_row_count, select_outlier_rows
 from asr1bit.train.qat import (
+    apply_stochastic_precision,
     build_optimizer,
     check_finite_grads,
     distillation_loss,
@@ -144,6 +146,18 @@ def parse_args() -> argparse.Namespace:
         "--ternary-init", choices=("meanabs", "iterative"), default="meanabs",
         help="R5b: starting ternary grid. 'iterative' solves the least-squares "
              "step by alternating assignment/update instead of one-shot mean|W|.",
+    )
+    p.add_argument(
+        "--outlier-frac", type=float, default=0.0,
+        help="R11: keep the top-frac output rows (by L2 norm) of every BitLinear "
+             "at full precision (0 = off). Mask is selected from the loaded "
+             "weights at init and persisted in checkpoints.",
+    )
+    p.add_argument(
+        "--stochastic-precision", type=float, default=0.0,
+        help="R12: per-layer, per-step probability of keeping a BitLinear at "
+             "full precision (0 = off). Independent of the every-Nth co-training "
+             "schedule and of stochastic rounding.",
     )
     p.add_argument("--distill-weight", type=float, default=0.0,
                    help="Weight of self-distillation KL (teacher = same shadows at alpha=0).")
@@ -501,6 +515,16 @@ def main() -> int:
             flush=True,
         )
 
+    if args.outlier_frac > 0 and outlier_row_count(model) == 0:
+        outlier_report = select_outlier_rows(model, args.outlier_frac)
+        print(f"outlier protection: {outlier_report}", flush=True)
+    elif args.outlier_frac > 0:
+        print(
+            f"outlier protection: restored {outlier_row_count(model)} protected "
+            f"rows from checkpoint",
+            flush=True,
+        )
+
     standard_examples = train_examples
     op_utterances: list = []
     op_examples: list[dict] = []
@@ -591,6 +615,11 @@ def main() -> int:
                 step, alpha, fp_every=args.cotrain_fp_every, start_step=alpha_warmup
             )
         set_qat_alpha(model, alpha)
+        stoch_fp_layers = 0
+        if args.stochastic_precision > 0:
+            stoch_fp_layers = apply_stochastic_precision(
+                model, args.stochastic_precision, alpha
+            )
         if batches is None:
             base = ((step - start_step) * args.batch_size) % len(train_examples)
             chunk = train_examples[base : base + args.batch_size]
@@ -743,6 +772,8 @@ def main() -> int:
                 record["qec_weight"] = args.qec_weight
             if args.cotrain_fp_every > 0:
                 record["cotrain_fp"] = alpha == 0.0
+            if args.stochastic_precision > 0:
+                record["stoch_fp_layers"] = stoch_fp_layers
             record.update(scale_stats(model))
             history.append(record)
             print(json.dumps(record), flush=True)

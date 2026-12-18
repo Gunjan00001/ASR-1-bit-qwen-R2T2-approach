@@ -34,6 +34,7 @@ from asr1bit.ptq.inference import load_ptq_plan, replace_ptq_layers
 from asr1bit.qwen import backends
 from asr1bit.qwen.stream import LSPState
 from asr1bit.replace import apply_layer_policy, apply_mixed_precision
+from asr1bit.train.outliers import outlier_row_count, select_outlier_rows
 from asr1bit.train.qat import set_activation_quant, set_qat_alpha
 
 
@@ -88,6 +89,11 @@ def parse_args() -> argparse.Namespace:
              "quantization on every BitLinear layer. 0 = disable it (diagnostic; "
              "measured worse on the retained b12 checkpoint: 16.21/20.34 vs "
              "15.15/18.98), scripts/eval_b12_actoff.pbs.",
+    )
+    p.add_argument(
+        "--outlier-frac", type=float, default=0.0,
+        help="R11: if the checkpoint carries no outlier-row masks, select the "
+             "top-frac rows by L2 norm from the loaded weights (0 = off).",
     )
     p.add_argument(
         "--embed-quant-bits", type=int, default=0,
@@ -288,6 +294,15 @@ def main() -> int:
                     flush=True,
                 )
     model.to(args.device)
+    if args.outlier_frac > 0 and outlier_row_count(model) == 0:
+        outlier_report = select_outlier_rows(model, args.outlier_frac)
+        print(f"outlier protection selected at eval: {outlier_report}", flush=True)
+    elif outlier_row_count(model) > 0:
+        print(
+            f"outlier protection: {outlier_row_count(model)} protected rows "
+            f"(from checkpoint)",
+            flush=True,
+        )
     embed_report = None
     if args.embed_quant_bits:
         embed_report = quantize_tied_embeddings(model, args.embed_quant_bits)
@@ -349,6 +364,8 @@ def main() -> int:
         "ternary_offset": bool(args.ternary_offset),
         "ternary_init": args.ternary_init,
         "activation_quant": bool(args.activation_quant),
+        "outlier_frac": args.outlier_frac or None,
+        "outlier_rows": outlier_row_count(model),
         "embed_quant_bits": args.embed_quant_bits or None,
         "embed_quant_report": embed_report,
         "max_new_tokens": args.max_new_tokens,

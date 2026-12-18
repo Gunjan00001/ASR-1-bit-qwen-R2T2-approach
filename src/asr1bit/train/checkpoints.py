@@ -32,9 +32,30 @@ def shadow_state(model) -> dict:
     return {name: p.detach().cpu() for name, p in model.named_parameters() if p.requires_grad}
 
 
+def _outlier_masks(model) -> dict:
+    """R11 masks: non-empty ``outlier_rows`` buffers keyed by module name."""
+    from asr1bit.bitlinear import BitLinear
+
+    masks = {}
+    for name, module in model.named_modules():
+        if isinstance(module, BitLinear):
+            rows = getattr(module, "outlier_rows", None)
+            if rows is not None and rows.numel() > 0:
+                masks[name] = rows.detach().cpu()
+    return masks
+
+
 def save_checkpoint(path: Path, model, step: int, args: argparse.Namespace) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    torch.save({"step": step, "config": vars(args), "shadows": shadow_state(model)}, path)
+    torch.save(
+        {
+            "step": step,
+            "config": vars(args),
+            "shadows": shadow_state(model),
+            "outlier_rows": _outlier_masks(model),
+        },
+        path,
+    )
     print(f"saved checkpoint {path}", flush=True)
 
 
@@ -47,5 +68,12 @@ def load_checkpoint(path: str | Path, model) -> int:
             if name in shadows and shadows[name].shape == param.shape:
                 param.copy_(shadows[name])
                 restored += 1
+    masks = payload.get("outlier_rows", {}) or {}
+    if masks:
+        from asr1bit.bitlinear import BitLinear
+
+        for name, module in model.named_modules():
+            if isinstance(module, BitLinear) and name in masks:
+                module.outlier_rows = masks[name].to(torch.long)
     print(f"resumed {restored} tensors from {path} (step {payload.get('step')})", flush=True)
     return int(payload.get("step", 0))

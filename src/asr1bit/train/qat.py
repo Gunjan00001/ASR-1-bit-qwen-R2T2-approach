@@ -146,6 +146,29 @@ def set_qat_alpha(model: nn.Module, alpha: float) -> int:
     return count
 
 
+def apply_stochastic_precision(model: nn.Module, prob: float, alpha: float) -> int:
+    """R12 — each BitLinear is kept full precision for this step with prob ``prob``.
+
+    Independent per layer per step; the other layers run at the scheduled
+    ``alpha``. The deployed model is unchanged (alpha=1 at inference); this is
+    the "stochastic precision" schedule from the one-bit ASR literature, not
+    stochastic *rounding* (which was measured harmful) and not the fixed
+    every-Nth-step fp co-training (measured as a split trade-off).
+    """
+    prob = float(prob)
+    if prob <= 0.0:
+        return 0
+    fp_layers = 0
+    for module in model.modules():
+        if isinstance(module, BitLinear):
+            if torch.rand(()).item() < prob:
+                module.alpha = 0.0
+                fp_layers += 1
+            else:
+                module.alpha = float(alpha)
+    return fp_layers
+
+
 def set_activation_quant(model: nn.Module, enabled: bool) -> int:
     """Enable/disable INT8 activation quantization on all BitLinear layers."""
     count = 0
