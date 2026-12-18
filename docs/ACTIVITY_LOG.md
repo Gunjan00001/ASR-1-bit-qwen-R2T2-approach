@@ -1572,3 +1572,13 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
 - **First pilot attempt OOM'd** (`20613`/`20614`): both jobs + two co-tenant
   jobs landed on GPU 0 (picker race). Retried as `20616`/`20617` with
   `PICK_WAIT_MIN=300`.
+
+- **Pilot status (2026-12-21).** R12 stochastic-precision pilot `20617`
+  passed: 100 steps, `stoch_fp_layers` ≈23–38 of 196 per step (mean ≈12.5%),
+  loss/grad profile matching b12, no abort, checkpoint saved. R11 outlier
+  pilot `20616` OOM'd from a co-tenant (mask was set: 196 layers / 11 452 rows
+  / 28.16 M params).
+- **Running:** `20620` R12 full (2 000 steps), `20621` R11 pilot retry,
+  `20622` R13 pilot (rollout 100 + state-distill F recipe), `20623`/`20624`
+  soup S1/S2 evaluations. Soups built (392 tensors each): S1 = b12 step1600 +
+  step2000 (0.5/0.5), S2 = b12 step1600 + r10_d1 step2000 (0.5/0.5).
