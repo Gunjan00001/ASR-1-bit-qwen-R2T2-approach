@@ -1546,3 +1546,8 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   checkpoints 400…2000. In-loop 20-utt guardrail stream 14.82 (control 13.88);
   offline ternary 11.02. Not decisive — official 50-utt sweep launched as
   `20457` (states 1600, 2000, then 1200; clean+other) with 12 h walltime.
+
+- **R10-D1 official sweep partial (2026-12-19).** `20457` hit its 12 h walltime
+  mid-`2000-other`. step1600: 16.949 clean / 22.045 other (worse both);
+  step2000 clean: **14.7246** (CER 6.058, 0 loops) −0.42 vs control 15.1483.
+  `r10_d1/step2000` other is decisive → dedicated eval `20609`.
