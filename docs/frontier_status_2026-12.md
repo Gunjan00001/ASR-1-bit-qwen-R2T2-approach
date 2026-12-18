@@ -139,3 +139,16 @@ Prereg `docs/r7_coverage_arms.md`. Control 15.1483 / 18.9773; bound +0.5 both sp
 No coverage extension passes the +0.5 `other` bound; the best clean result
 (−0.53) still loses `other`. All five arms reject; E6 combination not launched
 by the stop rule. The retained operating point is unchanged.
+
+
+## Addendum — 2026-12-19: R10 data-scale arm (new-domain pool) rejected
+
+Prereg `docs/r10_data_scale.md`; control 15.1483 / 18.9773.
+
+| state | clean | other | loops c/o | verdict |
+|---|---:|---:|---:|---|
+| step 1600 | 16.95 (+1.80) | 22.05 (+3.07) | 0 / 0 | worse both |
+| step 2000 | 14.72 (−0.42) | 24.66 (+5.68) | 0 / 4 | split trade-off → reject |
+
+New speakers/domains (clean-360 + other-500) shift the same clean-vs-other
+trade-off seen at late states and do not improve the pair. R10 closed; no D2.

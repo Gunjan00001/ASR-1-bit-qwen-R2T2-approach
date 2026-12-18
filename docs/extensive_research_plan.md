@@ -125,10 +125,8 @@ arXiv 2607.21075).
 
 ## 2026-12-17 — R10 opened (data scale / new-domain pool)
 
-- **R10-D1 (running, `20353`):** identical b12 recipe/counts on the first
-  6 000 utterances of a shuffled 40 000-utt pool from `clean/train.360` +
-  `other/train.500` (unseen speakers/domains; 137 h pool, D1 slice 20.4 h).
-  Prereg: [`docs/r10_data_scale.md`](r10_data_scale.md); launcher
-  `scripts/qat_stream_r10_d1.pbs`; builder `scripts/build_qat_mix_cache.py`.
-- **D2 (declared follow-up only if D1 wins):** `aligned-n 12 000` on the same
-  mixed pool.
+- **R10-D1 (closed, rejected):** new-domain mixed pool (clean/train.360 +
+  other/train.500, shuffled 6 000-utt slice of a 40 000-utt/137 h pool) with
+  the identical b12 recipe. step1600 **16.95 / 22.05** (worse both); step2000
+  **14.72 / 24.66** (+5.68 `other`) — split trade-off, reject. D2 not launched
+  per stop rule. Prereg/results: [`docs/r10_data_scale.md`](r10_data_scale.md).

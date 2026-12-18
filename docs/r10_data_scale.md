@@ -57,3 +57,30 @@ and do not sweep cache mixtures.
 - 2026-12-17: shards downloaded (10 × clean/train.360 + 9 × other/train.500,
   ~9 GB). Cache built: **40,000 utts / 136.98 h** (20,000 + 20,000, shuffled
   seed 0) → `data/qat_mixed960_train_n40000.pt` (31.6 GB, gitignored).
+
+## Results (2026-12-19) — R10-D1 REJECT
+
+Control b12/step1600: **15.1483 / 18.9773**, loops 0 / 4. Official 50-utt,
+320 ms, A8 on, `quantized` condition.
+
+| state | clean | ΔC | other | ΔO | loops c/o | verdict |
+|---|---:|---:|---:|---:|---:|---|
+| step 1600 | 16.949 | +1.80 | 22.045 | +3.07 | 0 / 0 | worse both |
+| **step 2000** | **14.725** | **−0.42** | **24.659** | **+5.68** | 0 / 4 | split trade-off → reject |
+| step 1200 | not evaluated (sweep hit 12 h walltime after 2000-clean) | | | | | |
+
+The new-domain pool behaves exactly like the b12 line's own late state
+(step 2000: 14.09 / 22.16): clean improves while `other` degrades at the end of
+the cosine cycle, but here the `other` regression is much larger (+5.68 vs
++3.18). In-loop 20-utt guardrail at 2000 was 14.82 (control 13.88). No state
+improves both splits.
+
+**Verdict: REJECT under the both-splits rule.** Per the preregistered stop
+rule (D1 loses on a split → do not sweep cache mixtures), **R10 is closed**
+and the declared D2 (`aligned-n 12 000` on this pool) is not launched.
+
+Engineering notes now in the record: dataset streaming is ~7.5 s/utt; local
+presharded parquet builds a 40 k-utt/137 h float32 cache in minutes
+(`scripts/build_qat_mix_cache.py`); the aligner pass for 6 000 utts took
+~5.5 h under load — job kills lost the first attempt, fixed with atomic
+`WordsCache(autosave_every=50)` and a `--resume`-aware launcher.

@@ -1551,3 +1551,8 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   mid-`2000-other`. step1600: 16.949 clean / 22.045 other (worse both);
   step2000 clean: **14.7246** (CER 6.058, 0 loops) −0.42 vs control 15.1483.
   `r10_d1/step2000` other is decisive → dedicated eval `20609`.
+
+- **R10-D1 final result: REJECT (2026-12-19).** Official 50-utt step1600
+  16.949/22.045 (worse both); step2000 14.725/24.659 (clean −0.42, other
+  +5.68, loops 0/4). New-domain data does not improve the pair. Per stop rule
+  R10 closed, no D2. Artifacts committed.
