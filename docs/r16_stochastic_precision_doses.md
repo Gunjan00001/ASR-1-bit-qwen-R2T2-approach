@@ -28,3 +28,20 @@ confirmation; reject otherwise. Gate unchanged.
 
 **Cost.** Same as R12: 2 000 steps (~2.7 h) + sweep per arm; launcher
 `scripts/qat_stream_mech.pbs` (`ARM=stochp00625|stochp025`).
+
+## Results (2026-12-19) — both doses REJECT
+
+Control 15.1483 / 18.9773 (loops 0/4); R12 parent p=0.125: 15.1483 / 18.068.
+
+| arm | state | clean | ΔC | other | ΔO | loops c/o | verdict |
+|---|---|---:|---:|---:|---:|---:|---|
+| **p=0.0625** | 1600 | 16.949 | +1.80 | 20.455 | +1.48 | 0 / 0 | worse both → reject |
+| | 2000 | 17.691 | +2.54 | 22.273 | +3.30 | 0 / 0 | reject |
+| **p=0.25** | 1600 | **13.771** | **−1.38** | 21.705 | **+2.73** | 0 / 0 | clean best yet; other worse → reject |
+| | 2000 | 14.619 | −0.53 | 21.591 | +2.61 | 0 / 0 | reject |
+
+p moves the pair along a clean↔other frontier: p=0.125 holds clean at 15.15
+and improves other to 18.07; p=0.25 buys the lowest clean of any arm (13.77)
+at a large `other` cost; p=0.0625 loses both. No dose meets the both-splits
+rule; the stochastic-precision *dose* direction is closed (p=0.125 remains the
+best pair reading). Combination with R14 is R17 (in flight).

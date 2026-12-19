@@ -1633,3 +1633,9 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
 - **R17 pilot passed (`20690`, 100 steps, unfroze 311.4 M + stoch active);
   full R17 launched as `20701`** (2 000 steps). Sweeps still running for R14
   (`20648`), R13 (`20649`), R16 doses (`20688`/`20689`).
+
+- **R16 dose sweep results (2026-12-19).** p=0.0625: 16.949/20.455 (1600),
+  17.691/22.273 (2000) — reject. p=0.25: **13.771 clean** / 21.705 other at
+  1600 (best clean yet, other +2.73), 14.619/21.591 at 2000 — reject. The
+  stochastic-precision dose moves clean/other along a frontier; dose direction
+  closed; R12 p=0.125 best pair reading. R17 (R14+R12 combo) still training.
