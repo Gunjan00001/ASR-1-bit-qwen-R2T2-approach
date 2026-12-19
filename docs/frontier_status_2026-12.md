@@ -152,3 +152,41 @@ Prereg `docs/r10_data_scale.md`; control 15.1483 / 18.9773.
 
 New speakers/domains (clean-360 + other-500) shift the same clean-vs-other
 trade-off seen at late states and do not improve the pair. R10 closed; no D2.
+
+## Addendum — 2026-12-19: mechanism arms R11–R18
+
+Control 15.1483 / 18.9773 (50 utt); 100-utt control 15.7546 / 19.9887.
+Preregs: `r11_r12_arms.md`, `r13_prefix_state.md`, `r14_hp_tuning.md`,
+`r15_soup.md`, `r16_stochastic_precision_doses.md`, `r17_unfreeze_stoch.md`,
+`r18_confirmation.md`.
+
+### 50-utt sweeps (best state, step 1600 unless noted)
+
+| arm | clean | ΔC | other | ΔO | loops | verdict |
+|---|---:|---:|---:|---:|---:|---|
+| R11 outlier-row protection | 20.445 | +5.30 | 26.591 | +7.61 | 33/21 | reject (unstable) |
+| R12 stochastic precision p=.125 | 15.148 | 0.00 | **18.068** | **−0.91** | 1/0 | reject (clean tie, loops) |
+| R13 prefix-state (mix .1) | **13.983** | **−1.17** | 19.432 | +0.45 | 1/4 | reject (other +) |
+| R14-U1 unfreeze embed/norm | **13.877** | **−1.27** | 19.205 | +0.23 | 0/4 | reject (other +) |
+| R16a p=.0625 | 16.949 | +1.80 | 20.455 | +1.48 | 0/0 | reject |
+| R16b p=.25 | **13.771** | **−1.38** | 21.705 | +2.73 | 0/0 | reject (other) |
+| R17 unfreeze + stoch p=.125 | 20.021 | +4.87 | **17.159** | **−1.82** | 11/0 | reject (combo unstable) |
+| R15 soup S1 (b12 1600+2000) | 16.314 | +1.17 | 21.932 | +2.95 | 0/3 | reject |
+| R15 soup S2 (b12 1600 + r10d1 2000) | 15.572 | +0.42 | 19.545 | +0.57 | 0/0 | reject |
+
+### 100-utt paired confirmation (R18, paired bootstrap 10 000, seed 0)
+
+| arm | clean | ΔC [95% CI] | other | ΔO [95% CI] | outcome |
+|---|---:|---|---:|---|---|
+| R16b p=.25 | **13.32** | **−2.43 [−4.67, −0.17]** | 22.71 | +2.72 [−1.00, +6.84] | clean confirmed; fails pair |
+| R13 prefix-state | **13.82** | **−1.93 [−3.42, −0.52]** | 20.50 | +0.51 [−1.10, +2.30] | clean confirmed; fails pair |
+| R14-U1 unfreeze | 14.54 | −1.22 [−2.54, +0.00] | 20.39 | +0.40 [−0.80, +1.72] | borderline clean; fails pair |
+| R12 p=.125 | 24.10 | +8.35 [−2.70, +29.24] | 20.16 | +0.17 [−2.83, +3.35] | 50-utt gain did not replicate |
+
+**Conclusion of R11–R18.** No arm is confirmed; no promotion. Two mechanisms
+give statistically robust **clean** improvements at 100 utts (stochastic
+precision p=.25: −2.43; prefix-state: −1.93), and the clean best of any arm is
+now **13.32** — but every clean-gain arm pays on `other` (+0.4 to +2.7). R12's
+`other` gain existed only at 50 utts. The combo R17 destabilises clean. Gate
+≤3.74/≤6.11 unchanged. Next wave R19–R21 targets the trade-off (annealed
+stochastic precision, prefix+unfreeze, clean-360-only new-domain data).
