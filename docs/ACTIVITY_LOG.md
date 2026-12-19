@@ -1629,3 +1629,7 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   above control. R13 step1600 clean **13.983 (−1.17)**; other pending.
   R16 dose runs finished (`20650` p=0.25 guardrail 21.6; `20651` p=0.0625
   guardrail 211.5 at 2000); official sweeps submitted.
+
+- **R17 pilot passed (`20690`, 100 steps, unfroze 311.4 M + stoch active);
+  full R17 launched as `20701`** (2 000 steps). Sweeps still running for R14
+  (`20648`), R13 (`20649`), R16 doses (`20688`/`20689`).
