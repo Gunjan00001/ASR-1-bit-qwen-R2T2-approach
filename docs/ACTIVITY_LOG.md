@@ -1690,3 +1690,8 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   noise: unfreeze audio tower as well as embeddings/LM-head/norms.
 - **R20 (`20802`) at step 1246/2000**; **R21 clean-360 (`20803`) aligning
   1950/6000** (3.6 s/utt). All 5 job slots occupied.
+
+- **R19 result (2026-12-20).** Annealed stochastic precision (p 0.25→0):
+  step1600 **16.102 / 18.636 (+0.95 clean, −0.34 other)**, loops 4/0; step2000
+  17.479/21.023. Rejected (clean worse). Eval `20814` killed after decision
+  states.

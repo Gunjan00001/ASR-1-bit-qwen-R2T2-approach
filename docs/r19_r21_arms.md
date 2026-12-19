@@ -42,3 +42,19 @@ sweep (1600/2000/1200, clean+other); **accept only if both splits strictly
 below** with loops not increased, then R18-style 100-utt paired confirmation.
 **Reject** on either split worse or loops increased. Gate ≤3.74/≤6.11
 unchanged. One dose each; no parameter sweep without a pass.
+
+## Results (2026-12-20)
+
+Control 15.1483 / 18.9773 (loops 0/4).
+
+| arm | state | clean | ΔC | other | ΔO | loops c/o | verdict |
+|---|---:|---:|---:|---:|---:|---:|---|
+| R19 anneal p 0.25→0 | 1600 | 16.102 | +0.95 | 18.636 | −0.34 | 4 / 0 | clean worse → reject |
+| | 2000 | 17.479 | +2.33 | 21.023 | +2.05 | 1 / 0 | reject |
+| R20 prefix+unfreeze | pending | | | | | | |
+| R21 clean-360 | pending | | | | | | |
+
+R19: annealing stochastic precision to zero loses the clean gain of the
+fixed p=0.25 arm (13.32 at 100 utt) and only keeps a small other gain; fails
+the both-splits rule (clean +0.95, loops 0→4). Reject. R14-U2 launched as the
+declared follow-up in parallel (`20815`).
