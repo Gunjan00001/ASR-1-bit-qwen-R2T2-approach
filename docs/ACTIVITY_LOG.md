@@ -1611,3 +1611,15 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
 
 - **R14 U1 pilot passed (`20631`, 100 steps, no abort/OOM; unfroze 311.4 M
   params -> trainable 1.720 B).** Full U1 launched as `20637` (2 000 steps).
+
+- **R11/R12 sweeps (2026-12-19).** R11 outlier: 20.445/26.591 at 1600,
+  21.186/46.932 at 2000 (loop storm; unstable training) → REJECT.
+  R12 stochastic precision: step1600 **15.1483 / 18.068** — clean WER exact tie
+  (CER 6.92 vs 6.67 worse; loops 1 vs 0), other WER −0.91 (CER 8.13 vs 7.60
+  worse); step2000 22.034/17.500. Fails the strict both-splits/loops rule →
+  rejected as promotion, recorded as the closest reading yet. `stoch_fp_layers`
+  mean 24.3/196 per step = 12.4 %.
+- **R13 full finished** (`20630`, 2 000 steps): in-loop guardrail stream 11.06
+  (control 13.88), offline ternary 10.81. **R14-U1 full finished** (`20637`,
+  2 000 steps): guardrail stream 11.76, offline 11.12. Official sweeps
+  launched: `20649` R13, `20648` R14.

@@ -65,3 +65,34 @@ new variable.
   result fields `outlier_frac` / `outlier_rows`.
 - Launcher: `scripts/qat_stream_mech.pbs` (`ARM=outlier|stochprecision`),
   resume-aware. Tests: `tests/test_r11_r12_mechanisms.py`.
+
+## Results (2026-12-19) — R11 reject, R12 closest yet but fails the rule
+
+Official 50-utt protocol; control 15.1483 / 18.9773 (CER 6.67 / 7.60; loops 0 / 4).
+
+### R11 outlier-row protection (top 2% rows) — REJECT
+
+| state | clean | ΔC | other | ΔO | loops c/o |
+|---|---:|---:|---:|---:|---:|
+| 1600 | 20.445 | +5.30 | 26.591 | +7.61 | 33 / 21 |
+| 2000 | 21.186 | +6.04 | 46.932 | +27.95 | 83 / 23 |
+
+Unstable training (loss 2.0 / max-grad 149 at step 1096) and a loop storm.
+**Reject; no dose sweep.**
+
+### R12 stochastic precision (p=0.125) — REJECT (not accepted)
+
+| state | clean | ΔC | other | ΔO | loops c/o |
+|---|---:|---:|---:|---:|---:|
+| **1600** | **15.1483** | **0.00** | **18.068** | **−0.91** | 1 / 0 |
+| 2000 | 22.034 | +6.89 | 17.500 | −1.48 | 4 / 0 |
+
+Training verified (`stoch_fp_layers` mean 24.3 of 196 = 12.4 % per step, 401
+records). Step-1600 clean is a **WER tie** with the control (different
+hypotheses: 35/50 utterances differ; clean CER 6.92 vs 6.67 — worse; clean
+loops 0→1; `other` CER 8.13 vs 7.60 — worse). Neither split is strictly below
+the control, loops are not preserved, and CER is worse on both — **rejected
+under the preregistered rule**. It is nevertheless the closest reading to date
+on the pair (other WER −0.91 with no clean WER regression) and the only arm
+whose `other` moved without breaking clean at step 1600; recorded as a signal,
+no p sweep without a new preregistration.
