@@ -1680,3 +1680,13 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   `20803` R21 clean-360-only 6 000-utt new-domain cache
   (`data/qat_clean360_train_n6000.pt`, 21.0 h; isolates the R10 other-500
   alignment confound). Prereg docs/r19_r21_arms.md.
+
+- **R19 trained (`20801`)**: annealed stochastic precision p 0.25→0 finished
+  2 000 steps; in-loop guardrail stream 11.53 at 2000 (offline ternary 11.02);
+  earlier 1750 guardrail 33.88. Official sweep `20814` launched (states
+  1600/2000/1200, clean+other).
+- **R14-U2 follow-up launched (`20815`, `ARM=unfreeze_tower`)** after U1's
+  robust 50-utt clean gain (13.877 at 50 / 14.54 at 100) and other within
+  noise: unfreeze audio tower as well as embeddings/LM-head/norms.
+- **R20 (`20802`) at step 1246/2000**; **R21 clean-360 (`20803`) aligning
+  1950/6000** (3.6 s/utt). All 5 job slots occupied.
