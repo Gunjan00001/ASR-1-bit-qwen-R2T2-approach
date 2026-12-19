@@ -1666,3 +1666,10 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
 - **R17 final (2026-12-19).** step1600 **20.021 clean (+4.87, 11 loops) /
   17.159 other (−1.82)**: the R14+R12 stack destabilises clean; rejected; job
   `20767` killed. R18 100-utt confirmations still running.
+
+- **R18 100-utt results (2026-12-19).** R16b p=0.25: clean **13.32
+  (−2.43, CI excl. 0)** / other 22.71 (+2.72). R13: clean **13.82
+  (−1.93, CI excl. 0)** / other 20.50 (+0.51). R14: 14.54 (−1.22, CI
+  −2.54..0) / 20.39 (+0.40). R12: clean 24.10 (+8.35), other 20.16 (+0.17) —
+  50-utt other gain gone. None confirmed (rule needs both splits below with CI).
+  Clean gains are statistically real; all pay on other.

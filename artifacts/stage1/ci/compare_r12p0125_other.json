@@ -1,0 +1,17 @@
+{
+  "control": "artifacts/stage1/streaming_qat_stream_aligned17b12_step1600_other.json",
+  "candidate": "artifacts/stage1/streaming_mech_stochprecision_s2000_step1600_other.json",
+  "n_utterances": 50,
+  "control_wer": 18.9773,
+  "candidate_wer": 18.0682,
+  "delta_wer": -0.9091,
+  "bootstrap_95ci": [
+    -5.3812,
+    4.1111
+  ],
+  "candidate_better_utterances": 9,
+  "candidate_worse_utterances": 13,
+  "ties": 28,
+  "resamples": 10000,
+  "seed": 0
+}

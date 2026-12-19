@@ -1,0 +1,17 @@
+{
+  "control": "artifacts/stage1/streaming_b12_step1600_n100_clean.json",
+  "candidate": "artifacts/stage1/streaming_mech_unfreeze_s2000_n100_step1600_clean.json",
+  "n_utterances": 100,
+  "control_wer": 15.7546,
+  "candidate_wer": 14.5384,
+  "delta_wer": -1.2161,
+  "bootstrap_95ci": [
+    -2.5441,
+    0.0
+  ],
+  "candidate_better_utterances": 13,
+  "candidate_worse_utterances": 21,
+  "ties": 66,
+  "resamples": 10000,
+  "seed": 0
+}

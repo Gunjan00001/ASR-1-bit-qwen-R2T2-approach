@@ -27,3 +27,22 @@ the 100-utt control; outputs
 - An arm is **not confirmed** if either split is worse, or the CIs include
   zero on both. Record and close.
 - No promotion, no further dose from this pass.
+
+## Results (2026-12-19) — none confirmed
+
+Control 100-utt: **15.7546 / 19.9887**; paired bootstrap 10 000 resamples, seed 0.
+
+| arm | clean | ΔC (95% CI) | other | ΔO (95% CI) | outcome |
+|---|---:|---|---:|---|---|
+| R16b p=0.25 | **13.32** | **−2.43 [−4.67, −0.17]** | 22.71 | +2.72 [−1.00, +6.84] | clean confirmed; other worse → not confirmed |
+| R13 prefix-state | **13.82** | **−1.93 [−3.42, −0.52]** | 20.50 | +0.51 [−1.10, +2.30] | clean confirmed; other worse → not confirmed |
+| R14-U1 unfreeze | 14.54 | −1.22 [−2.54, +0.00] | 20.39 | +0.40 [−0.80, +1.72] | borderline clean (CI touches 0); other worse → not confirmed |
+| R12 p=0.125 | 24.10 | +8.35 [−2.70, +29.24] | 20.16 | +0.17 [−2.83, +3.35] | 50-utt other gain vanished; clean blow-ups on the extra 50 → not confirmed |
+
+**Conclusion.** At 100 utts the only statistically robust gains are **clean-only**
+(R16b −2.43, R13 −1.93, both CI excluding zero) and every clean-gain arm pays
+on `other` (+0.4 to +2.7). R12's 50-utt `other` gain did not replicate
+(+0.17 at 100 utts; its clean also degrades badly on the extended set — some
+utterances outside the 50-utt subset collapse). **No arm is confirmed; no
+promotion.** The clean improvements are real signals but do not move the
+gate; `other` remains the hard split. CI JSONs: `artifacts/stage1/ci/`.
