@@ -1701,3 +1701,10 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   offline ternary 11.02). Official sweep `20822` launched.
 - R14-U2 (`20815`) at step ~1720/2000; R21 clean-360 (`20803`) aligning
   4400/6000 (~5 h in, ~4 h left + training).
+
+- **R14-U2 trained (`20815`, 4 h 07 m).** In-loop guardrail stream 23.06 at
+  step 2000 (weaker than U1; offline ternary 13.03). Official sweep `20823`
+  (states 1600/2000) launched.
+- **R20 sweep `20822`** running: step1600 clean 16.949 (vs control 15.148) —
+  already above control; other pending. R21 (`20803`) alignment 5700/6000 at
+  22.8 ks.
