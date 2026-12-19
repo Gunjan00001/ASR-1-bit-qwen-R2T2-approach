@@ -1,0 +1,47 @@
+#!/bin/bash
+#PBS -N asr1bit-n100
+#PBS -q gpu
+#PBS -l select=1:ncpus=1:ngpus=1:mem=64gb
+#PBS -l walltime=12:00:00
+#PBS -j oe
+#
+# R18 100-utt paired confirmation of near-miss arms (docs/r18_confirmation.md).
+# Same fixed 100-utt IDs (seed 0) as the control
+# artifacts/stage1/streaming_b12_step1600_n100_{clean,other}.json.
+#
+#   qsub -v RUN_TAG=mech_unfreeze_s2000,STEP=1600,SPLITS=clean+other scripts/eval_n100.pbs
+#   qsub -v RUN_TAG=mech_stochprecision_s2000,STEP=1600,SPLITS=clean+other scripts/eval_n100.pbs
+#   qsub -v RUN_TAG=r13_s2000,STEP=1600,SPLITS=clean+other scripts/eval_n100.pbs
+#   qsub -v RUN_TAG=mech_stochp025_s2000,STEP=1600,SPLITS=clean+other scripts/eval_n100.pbs
+#
+# Outputs: artifacts/stage1/streaming_<TAG>_n100_step<STEP>_<split>.json
+
+set -u
+unset CUDA_VISIBLE_DEVICES
+
+TAG="${RUN_TAG:?RUN_TAG required}"
+STEP="${STEP:-1600}"
+SPLITS="${SPLITS:-clean+other}"
+SPLITS="${SPLITS//+/ }"; SPLITS="${SPLITS//,/ }"
+
+ROOT="/home/jiit_992401210050/Desktop/ASR 1bit qwen"
+cd "$ROOT" || exit 1
+export PYTHONPATH="$ROOT/src" TOKENIZERS_PARALLELISM=false HF_HOME=/tmp/asr1bit/hf
+PY=/home/jiit_992401210050/miniconda3/bin/python
+CKPT="$ROOT/data/checkpoints/qat_stream_${TAG}/step${STEP}.pt"
+LOG="artifacts/stage3/eval_${TAG}_n100.log"
+[ -f "$CKPT" ] || { echo "missing $CKPT" >&2; exit 3; }
+if [ -d /tmp/asr1bit/models/Qwen3-ASR-1.7B ]; then MODEL=/tmp/asr1bit/models/Qwen3-ASR-1.7B; else MODEL=Qwen/Qwen3-ASR-1.7B; fi
+
+PICK=$(bash scripts/pick_gpu_wait.sh 45000 "${PICK_WAIT_MIN:-300}") || exit 0
+export CUDA_VISIBLE_DEVICES="${EVAL_GPU:-$PICK}"
+
+for SPLIT in $SPLITS; do
+  echo "=== R18 n100 $TAG step$STEP $SPLIT ===" | tee -a "$LOG"
+  "$PY" scripts/eval_streaming.py --model "$MODEL" \
+    --checkpoint "$CKPT" --policy decoder_attn_ffn --bit-width 1.58 \
+    --chunk-ms 320 --n 100 --config "$SPLIT" --conditions quantized \
+    --max-new-tokens 32 --unfixed-token-num 5 --lsp-margin-words 3 --lsp-truncate-loops 1 \
+    --out "artifacts/stage1/streaming_${TAG}_n100_step${STEP}_${SPLIT}.json" 2>&1 | tee -a "$LOG"
+  [ "${PIPESTATUS[0]}" -ne 0 ] && exit 3
+done
