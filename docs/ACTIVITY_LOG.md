@@ -1655,3 +1655,10 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
 - **R17 full trained (`20701`, 4 h 11 m).** Guardrail stream collapsed at 2000
   (150.1; at 1750 46.6) but offline ternary readout 11.76. Official sweep
   `20767` launched (states 1600, 2000, 1200; clean+other).
+
+- **R17 combo result (partial 2026-12-19):** step1600 clean **20.021** with
+  11 loops (destabilised; guardrail at 2000 collapsed 150.1) — the R14+R12
+  combination is worse than either parent. other/2000 pending (`20767`).
+- **R18 100-utt confirmation launched** for the four near-miss arms at step
+  1600 (R14 `20784`, R12 `20787`, R13 `20789`, R16b +1; prereg
+  docs/r18_confirmation.md; control 15.7546/19.9887; paired bootstrap CIs).
