@@ -10,6 +10,8 @@
 #
 #   ARM=outlier       --outlier-frac 0.02       (top 2% rows per layer fp)
 #   ARM=stochprecision --stochastic-precision 0.125
+#   ARM=unfreeze       --unfreeze-patterns embed_tokens,lm_head,norm   (R14 U1)
+#   ARM=unfreeze_tower --unfreeze-patterns ... + audio_tower           (R14 U2)
 #
 # Submit pilot then full:
 #   qsub -l select=1:ncpus=1:ngpus=1:mem=64gb -v ARM=outlier,STEPS=100,ABORT_MAX_GRAD=1000 scripts/qat_stream_mech.pbs
@@ -27,7 +29,9 @@ ABORT_MAX_GRAD="${ABORT_MAX_GRAD:-0}"
 case "$ARM" in
   outlier)       ARM_FLAGS=(--outlier-frac 0.02) ;;
   stochprecision) ARM_FLAGS=(--stochastic-precision 0.125) ;;
-  *) echo "unknown ARM=$ARM (outlier|stochprecision)" >&2; exit 2 ;;
+  unfreeze)      ARM_FLAGS=(--unfreeze-patterns "embed_tokens,lm_head,norm") ;;
+  unfreeze_tower) ARM_FLAGS=(--unfreeze-patterns "embed_tokens,lm_head,norm,audio_tower") ;;
+  *) echo "unknown ARM=$ARM (outlier|stochprecision|unfreeze|unfreeze_tower)" >&2; exit 2 ;;
 esac
 
 ROOT="/home/jiit_992401210050/Desktop/ASR 1bit qwen"

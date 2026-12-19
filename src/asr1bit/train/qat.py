@@ -216,6 +216,27 @@ def freeze_non_bitlinear(model: nn.Module) -> int:
     return trainable_parameter_count(model)
 
 
+def unfreeze_named_parameters(model: nn.Module, patterns: Sequence[str]) -> int:
+    """Re-enable grads for frozen parameters whose name matches any substring.
+
+    R14: ``freeze_non_bitlinear`` freezes *all* non-quantized components
+    (embeddings/LM head, LayerNorms, audio encoder). High-precision parts are
+    often allowed to adapt during low-bit QAT (the quantized decoder keeps the
+    memory/speed win; the rest stays bf16). This restores requires_grad for the
+    requested pattern set so they are trained and saved in checkpoints.
+    Returns the number of newly trainable parameters.
+    """
+    pats = [str(p) for p in patterns if str(p)]
+    if not pats:
+        return 0
+    added = 0
+    for name, param in model.named_parameters():
+        if any(pat in name for pat in pats) and not param.requires_grad:
+            param.requires_grad_(True)
+            added += param.numel()
+    return added
+
+
 def build_optimizer(
     model: nn.Module,
     lr: float = 1e-4,

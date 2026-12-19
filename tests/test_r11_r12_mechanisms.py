@@ -152,3 +152,35 @@ def test_trainer_prefix_cli_flags():
     args = _parse(TRAINER, "trainer_r13_test", ["run_stage1_qat.py", "--steps", "1"])
     assert args.prefix_rollout_n == 0
     assert args.prefix_mix_frac == 0.1
+
+
+def test_unfreeze_named_parameters_restores_selected_high_precision_parts():
+    from asr1bit.train.qat import freeze_non_bitlinear, unfreeze_named_parameters
+
+    class M(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.model = nn.Module()
+            self.model.embed_tokens = nn.Embedding(16, 8)
+            self.model.norm = nn.LayerNorm(8)
+            self.other = nn.Linear(8, 8)
+            self.bl = BitLinear(8, 8, bit_width=1.58, learnable_scale=True)
+
+    model = M()
+    freeze_non_bitlinear(model)
+    assert not model.model.embed_tokens.weight.requires_grad
+    assert not model.model.norm.weight.requires_grad
+    assert not model.other.weight.requires_grad
+    assert model.bl.weight.requires_grad and model.bl.weight_scale.requires_grad
+    added = unfreeze_named_parameters(model, ["embed_tokens", "norm"])
+    assert added == 16 * 8 + 8 + 8  # embedding + LN weight/bias
+    assert model.model.embed_tokens.weight.requires_grad
+    assert model.model.norm.weight.requires_grad
+    assert not model.other.weight.requires_grad
+    assert model.bl.weight.requires_grad
+    assert unfreeze_named_parameters(model, []) == 0
+
+
+def test_trainer_unfreeze_patterns_cli_default():
+    args = _parse(TRAINER, "trainer_r14_test", ["run_stage1_qat.py", "--steps", "1"])
+    assert args.unfreeze_patterns == ""

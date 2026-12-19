@@ -89,6 +89,7 @@ from asr1bit.train.qat import (
     resolve_quantization_delay,
     scale_stats,
     set_activation_quant,
+    unfreeze_named_parameters,
     set_qat_alpha,
     validate_quant_scales,
 )
@@ -158,6 +159,12 @@ def parse_args() -> argparse.Namespace:
         help="R12: per-layer, per-step probability of keeping a BitLinear at "
              "full precision (0 = off). Independent of the every-Nth co-training "
              "schedule and of stochastic rounding.",
+    )
+    p.add_argument(
+        "--unfreeze-patterns", default="",
+        help="R14: comma-separated substrings of non-BitLinear parameter names to "
+             "unfreeze during QAT (default '' = all frozen, the b12 behavior). "
+             "E.g. 'embed_tokens,lm_head,norm'.",
     )
     p.add_argument("--distill-weight", type=float, default=0.0,
                    help="Weight of self-distillation KL (teacher = same shadows at alpha=0).")
@@ -447,6 +454,15 @@ def main() -> int:
 
     # QAT-only: freeze everything except BitLinear shadows and learnable scales.
     trainable = freeze_non_bitlinear(model)
+    if args.unfreeze_patterns:
+        added = unfreeze_named_parameters(
+            model, [p.strip() for p in args.unfreeze_patterns.split(",") if p.strip()]
+        )
+        print(
+            f"R14 unfroze {added} non-BitLinear parameters matching "
+            f"{args.unfreeze_patterns!r}",
+            flush=True,
+        )
     set_activation_quant(model, bool(args.activation_quant))
     qec = None
     if args.qec_weight > 0:
