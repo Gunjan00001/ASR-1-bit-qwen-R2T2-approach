@@ -1639,3 +1639,11 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   1600 (best clean yet, other +2.73), 14.619/21.591 at 2000 — reject. The
   stochastic-precision dose moves clean/other along a frontier; dose direction
   closed; R12 p=0.125 best pair reading. R17 (R14+R12 combo) still training.
+
+- **R13/R14 sweeps (2026-12-19 evening).** R14-U1: step1600 **13.877 clean
+  (−1.27) / 19.205 other (+0.23)**, step2000 13.983/20.682 → fails both-splits
+  rule (other not below) but best clean pair for a training arm. R13: step1600
+  **13.983 / 19.432 (+0.45 other)**, step2000 clean 16.949 (other pending) →
+  reject (clean −1.17, other slightly worse). Both near-misses; R12's −0.91
+  other is why R17 (R14+R12) is the promising stack. R14 sweep killed after
+  decision states; R13 sweep left for its 2000-other.
