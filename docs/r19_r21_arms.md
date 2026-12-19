@@ -1,0 +1,44 @@
+# R19–R21 — next wave after the 100-utt confirmation (pre-registration, 2026-12-19)
+
+**State after R18 (100-utt confirmation, control 15.7546 / 19.9887).**
+- R16b (stochastic precision p=0.25): clean **13.32** (−2.43, CI excludes 0);
+  other 22.71 (+2.72 → fails).
+- R13 (prefix-state mix 0.1): clean **13.82** (−1.93, CI excludes 0); other
+  20.50 (+0.51 → fails).
+- R14-U1 (unfreeze embed/lm_head/norm): clean 14.54 (−1.22, CI touches 0);
+  other 20.39 (+0.40 → fails).
+- R12 (p=0.125): failed at 100 utt (other gain vanished; clean 24.10).
+The clean-improving mechanisms are real but every one pays on `other`. This
+wave targets that trade-off.
+
+## R19 — annealed stochastic precision (`ARM=stochanneal`)
+
+p starts at **0.25** (best clean) and anneals **linearly to 0** over the 2 000
+steps (`--stochastic-precision 0.25 --stochastic-precision-final 0.0`), so
+later steps are pure ternary — hypothesis: keep the clean benefit of p=0.25
+while letting the model settle (avoiding the p=0.25 other penalty).
+Single variable: the annealed schedule; b12 aligned recipe unchanged.
+
+## R20 — R13 + R14 combination (`UNFREEZE_MODE=base` on the R13 launcher)
+
+Prefix-state mix (0.1, rollout 300) **plus** unfreeze
+`embed_tokens,lm_head,norm`. Both are robust clean-gainers with small other
+cost at 100 utt; test whether the gains stack without the R17 destabilisation
+(R17 used stochastic precision, not prefix-state).
+
+## R21 — clean-360-only new-domain pool (R10b)
+
+R10-D1 mixed `train-other-500` into a new-domain pool and lost badly on other
+(+5.68) — a plausible confound is forced-aligner timestamps on noisy/other
+audio producing bad streaming targets. R21 isolates the data effect with
+**clean speakers only**: first 6 000 utts from `clean/train.360`
+(`data/qat_clean360_train_n6000.pt`, 21.0 h, seed-0 shuffled build), same b12
+recipe/counts, launcher `scripts/qat_stream_r10b.pbs` (`--run-tag r10b`).
+
+## Common acceptance / stop
+
+Control b12/step1600 15.1483 / 18.9773 (loops 0/4). Each arm: 50-utt state
+sweep (1600/2000/1200, clean+other); **accept only if both splits strictly
+below** with loops not increased, then R18-style 100-utt paired confirmation.
+**Reject** on either split worse or loops increased. Gate ≤3.74/≤6.11
+unchanged. One dose each; no parameter sweep without a pass.

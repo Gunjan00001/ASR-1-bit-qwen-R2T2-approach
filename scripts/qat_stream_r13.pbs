@@ -37,6 +37,13 @@ if [ -f "$SAVE_DIR/last.pt" ]; then
 else
   INIT_ARGS=(--init-from data/checkpoints/qat_17b_recover7/last.pt)
 fi
+UNFREEZE_MODE="${UNFREEZE_MODE:-none}"
+R14_ARGS=()
+case "$UNFREEZE_MODE" in
+  none) ;;
+  base) R14_ARGS=(--unfreeze-patterns "embed_tokens,lm_head,norm") ;;
+  *) echo "unknown UNFREEZE_MODE=$UNFREEZE_MODE" >&2; exit 2 ;;
+esac
 
 PICK=$(bash scripts/pick_gpu_wait.sh 45000 "${PICK_WAIT_MIN:-120}") || exit 0
 export CUDA_VISIBLE_DEVICES="${QAT_GPU:-$PICK}"
@@ -64,6 +71,7 @@ export CUDA_VISIBLE_DEVICES="${QAT_GPU:-$PICK}"
   --state-distill-weight 0.05 \
   --state-distill-layer 20 \
   --state-distill-normalize 1 \
+  "${R14_ARGS[@]}" \
   --steps "$STEPS" \
   --train-cache "$CACHE" \
   --train-n 2400 \

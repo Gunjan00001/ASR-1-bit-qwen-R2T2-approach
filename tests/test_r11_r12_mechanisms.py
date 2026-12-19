@@ -184,3 +184,8 @@ def test_unfreeze_named_parameters_restores_selected_high_precision_parts():
 def test_trainer_unfreeze_patterns_cli_default():
     args = _parse(TRAINER, "trainer_r14_test", ["run_stage1_qat.py", "--steps", "1"])
     assert args.unfreeze_patterns == ""
+
+
+def test_trainer_stochastic_final_default():
+    args = _parse(TRAINER, "trainer_r19_test", ["run_stage1_qat.py", "--steps", "1"])
+    assert args.stochastic_precision_final is None

@@ -155,6 +155,11 @@ def parse_args() -> argparse.Namespace:
              "weights at init and persisted in checkpoints.",
     )
     p.add_argument(
+        "--stochastic-precision-final", type=float, default=None,
+        help="R19: if set, anneal --stochastic-precision linearly to this value "
+             "over the run (e.g. 0.0 to settle at full-precision-free end).",
+    )
+    p.add_argument(
         "--stochastic-precision", type=float, default=0.0,
         help="R12: per-layer, per-step probability of keeping a BitLinear at "
              "full precision (0 = off). Independent of the every-Nth co-training "
@@ -665,9 +670,13 @@ def main() -> int:
         set_qat_alpha(model, alpha)
         stoch_fp_layers = 0
         if args.stochastic_precision > 0:
-            stoch_fp_layers = apply_stochastic_precision(
-                model, args.stochastic_precision, alpha
-            )
+            sp_now = args.stochastic_precision
+            if args.stochastic_precision_final is not None:
+                frac = step / max(1, args.steps - 1)
+                sp_now = args.stochastic_precision + (
+                    args.stochastic_precision_final - args.stochastic_precision
+                ) * frac
+            stoch_fp_layers = apply_stochastic_precision(model, sp_now, alpha)
         if batches is None:
             base = ((step - start_step) * args.batch_size) % len(train_examples)
             chunk = train_examples[base : base + args.batch_size]
