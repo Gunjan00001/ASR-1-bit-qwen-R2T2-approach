@@ -1588,3 +1588,13 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   (100 steps, mask 196 layers/11 452 rows, no abort). Resubmitted staggered
   100 s apart: `20625` R12 full, `20626` R11 full, `20627` R13 pilot (queued);
   soup evals `20623`/`20624` still running.
+
+- **R15 soups rejected (2026-12-19).** S1 (b12 1600+2000) 16.314/21.932,
+  S2 (b12 1600 + r10_d1 2000) 15.572/19.545 — both worse both splits. Closed.
+- **R11/R12 full training completed cleanly** (`20625`/`20626`, ~2 h 37 m each,
+  checkpoints 400…2000, no OOM/abort). In-loop offline ternary at step 2000:
+  outlier 15.25, stochastic-precision 11.86 (guardrails only).
+- **Launched (staggered):** `20628` R11 sweep (states 1600/2000/1200 ×
+  clean/other), `20629` R12 sweep, `20630` R13 full (2000 steps, roll-out 300
+  student-prefix examples, mix 0.1). R13 pilot had passed (`20627`, 100 steps;
+  rollout 100 → 693 states → 507 examples, 10% mixed).

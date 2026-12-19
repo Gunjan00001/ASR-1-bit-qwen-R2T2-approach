@@ -26,3 +26,17 @@ unchanged. No weight sweep beyond the two preregistered soups unless one wins.
 **Measurement notes.** A soup is not a new training result; report the exact
 source checkpoints, weights, and that evaluation uses the standard STE
 (alpha=1) forward.
+
+## Results (2026-12-19) — both soups REJECT
+
+Official 50-utt protocol; control 15.1483 / 18.9773 (loops 0/4).
+
+| soup | sources | clean | other | loops c/o | verdict |
+|---|---|---:|---:|---:|---|
+| **S1** same-run states | b12 step1600 + step2000 (0.5/0.5) | 16.314 | 21.932 | 0 / 3 | worse both → reject |
+| **S2** cross-arm | b12 step1600 + r10_d1 step2000 (0.5/0.5) | 15.572 | 19.545 | 0 / 0 | worse both → reject |
+
+Averaging shadow weights across states (S1) or across arms (S2) degrades both
+splits: the checkpoint interpolation is not a valley here (the recipe's
+late-state trade-off dominates; averaging b12's 15.15/18.98 with a
+better-clean/worse-other state pulls `other` up). Soup direction closed.
