@@ -1598,3 +1598,13 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   clean/other), `20629` R12 sweep, `20630` R13 full (2000 steps, roll-out 300
   student-prefix examples, mix 0.1). R13 pilot had passed (`20627`, 100 steps;
   rollout 100 → 693 states → 507 examples, 10% mixed).
+
+- **R14 identified & implemented (2026-12-19).** Every QAT run froze all
+  non-BitLinear components (`freeze_non_bitlinear`): embeddings/LM head,
+  LayerNorms, audio encoder were never allowed to train. Added
+  `unfreeze_named_parameters` + trainer `--unfreeze-patterns` (checkpoints
+  automatically save/restore unfrozen params via `shadow_state`), launcher
+  arms `ARM=unfreeze` (U1: `embed_tokens,lm_head,norm`) and
+  `unfreeze_tower`. Prereg `docs/r14_hp_tuning.md`. **U1 pilot `20631`
+  launched** (100 steps) alongside the running R11/R12 sweeps (`20628`/`20629`)
+  and R13 full (`20630`).
