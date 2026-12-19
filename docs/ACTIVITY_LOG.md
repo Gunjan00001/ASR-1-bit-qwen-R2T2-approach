@@ -1608,3 +1608,6 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   `unfreeze_tower`. Prereg `docs/r14_hp_tuning.md`. **U1 pilot `20631`
   launched** (100 steps) alongside the running R11/R12 sweeps (`20628`/`20629`)
   and R13 full (`20630`).
+
+- **R14 U1 pilot passed (`20631`, 100 steps, no abort/OOM; unfroze 311.4 M
+  params -> trainable 1.720 B).** Full U1 launched as `20637` (2 000 steps).
