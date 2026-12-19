@@ -1695,3 +1695,9 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   step1600 **16.102 / 18.636 (+0.95 clean, −0.34 other)**, loops 4/0; step2000
   17.479/21.023. Rejected (clean worse). Eval `20814` killed after decision
   states.
+
+- **R20 trained (2026-12-20, `20802`)**: prefix-state + unfreeze combo 2000
+  steps; in-loop guardrail stream **10.35** at step 2000 (best guardrail yet;
+  offline ternary 11.02). Official sweep `20822` launched.
+- R14-U2 (`20815`) at step ~1720/2000; R21 clean-360 (`20803`) aligning
+  4400/6000 (~5 h in, ~4 h left + training).
