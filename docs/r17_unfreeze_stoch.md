@@ -25,3 +25,15 @@ splits strictly below 15.1483 / 18.9773 and loops not increased (≤0/4), then
 **Note.** A combination is a new preregistered arm (single variable = the
 combination, parents already measured); it does not by itself promote either
 parent. Pilot: 100 steps, `ABORT_MAX_GRAD=1000`, then full 2 000 steps.
+
+## Results (2026-12-19) — REJECT (destabilised)
+
+| state | clean | ΔC | other | ΔO | loops c/o |
+|---|---:|---:|---:|---:|---:|
+| 1600 | 20.021 | +4.87 | **17.159** | **−1.82** | 11 / 0 |
+| 2000 | not evaluated (guardrail at 2000 collapsed to 150.1; job stopped after 1600) |
+
+The stack does **not** combine: clean collapses (+4.87, 11 loops) even though
+other improves −1.82. Training-time interaction (unfreezing + stochastic
+precision) destabilises the run; reject. The clean-gain arms (R14, R13) and the
+other-gain arm (R12) remain separate near-misses (see R18 confirmation).

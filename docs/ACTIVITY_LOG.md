@@ -1662,3 +1662,7 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
 - **R18 100-utt confirmation launched** for the four near-miss arms at step
   1600 (R14 `20784`, R12 `20787`, R13 `20789`, R16b +1; prereg
   docs/r18_confirmation.md; control 15.7546/19.9887; paired bootstrap CIs).
+
+- **R17 final (2026-12-19).** step1600 **20.021 clean (+4.87, 11 loops) /
+  17.159 other (−1.82)**: the R14+R12 stack destabilises clean; rejected; job
+  `20767` killed. R18 100-utt confirmations still running.
