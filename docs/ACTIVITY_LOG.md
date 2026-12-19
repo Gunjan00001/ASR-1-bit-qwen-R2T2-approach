@@ -1651,3 +1651,7 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
 - **R13 final (2026-12-19).** step2000 other 21.932 → best state is 1600
   13.983 / 19.432 (+0.45 other): reject under both-splits rule; clean gain
   −1.17 real. R13 sweep `20649` killed. Awaiting R17 (`20701`).
+
+- **R17 full trained (`20701`, 4 h 11 m).** Guardrail stream collapsed at 2000
+  (150.1; at 1750 46.6) but offline ternary readout 11.76. Official sweep
+  `20767` launched (states 1600, 2000, 1200; clean+other).
