@@ -1673,3 +1673,10 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   −2.54..0) / 20.39 (+0.40). R12: clean 24.10 (+8.35), other 20.16 (+0.17) —
   50-utt other gain gone. None confirmed (rule needs both splits below with CI).
   Clean gains are statistically real; all pay on other.
+
+- **R19–R21 launched (2026-12-19 late).** After R18 (clean-only gains real,
+  other always pays): `20801` R19 annealed stochastic precision (p 0.25→0),
+  `20802` R20 R13-prefix-state + unfreeze combo (RUN_TAG r20_s2000),
+  `20803` R21 clean-360-only 6 000-utt new-domain cache
+  (`data/qat_clean360_train_n6000.pt`, 21.0 h; isolates the R10 other-500
+  alignment confound). Prereg docs/r19_r21_arms.md.
