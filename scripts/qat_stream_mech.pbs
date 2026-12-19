@@ -29,6 +29,8 @@ ABORT_MAX_GRAD="${ABORT_MAX_GRAD:-0}"
 case "$ARM" in
   outlier)       ARM_FLAGS=(--outlier-frac 0.02) ;;
   stochprecision) ARM_FLAGS=(--stochastic-precision 0.125) ;;
+  stochp00625)   ARM_FLAGS=(--stochastic-precision 0.0625) ;;
+  stochp025)     ARM_FLAGS=(--stochastic-precision 0.25) ;;
   unfreeze)      ARM_FLAGS=(--unfreeze-patterns "embed_tokens,lm_head,norm") ;;
   unfreeze_tower) ARM_FLAGS=(--unfreeze-patterns "embed_tokens,lm_head,norm,audio_tower") ;;
   *) echo "unknown ARM=$ARM (outlier|stochprecision|unfreeze|unfreeze_tower)" >&2; exit 2 ;;
