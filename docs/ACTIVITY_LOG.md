@@ -1623,3 +1623,9 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   (control 13.88), offline ternary 10.81. **R14-U1 full finished** (`20637`,
   2 000 steps): guardrail stream 11.76, offline 11.12. Official sweeps
   launched: `20649` R13, `20648` R14.
+
+- **R13/R14 partial sweep (2026-12-19).** R14-U1 step1600: **13.877 clean
+  (−1.27) / 19.205 other (+0.23)** loops 0/4 — big clean gain, other just
+  above control. R13 step1600 clean **13.983 (−1.17)**; other pending.
+  R16 dose runs finished (`20650` p=0.25 guardrail 21.6; `20651` p=0.0625
+  guardrail 211.5 at 2000); official sweeps submitted.
