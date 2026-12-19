@@ -1647,3 +1647,7 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   reject (clean −1.17, other slightly worse). Both near-misses; R12's −0.91
   other is why R17 (R14+R12) is the promising stack. R14 sweep killed after
   decision states; R13 sweep left for its 2000-other.
+
+- **R13 final (2026-12-19).** step2000 other 21.932 → best state is 1600
+  13.983 / 19.432 (+0.45 other): reject under both-splits rule; clean gain
+  −1.17 real. R13 sweep `20649` killed. Awaiting R17 (`20701`).

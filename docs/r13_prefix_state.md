@@ -54,3 +54,17 @@ axis with a measured result; no mix-fraction sweep unless it passes.
 `scripts/qat_stream_r13.pbs`. Code: `mix_prefix_examples`
 (`asr1bit/train/samples.py`), trainer flags `--prefix-rollout-n`,
 `--prefix-mix-frac` (10 tests, suite 561).
+
+## Results (2026-12-19) — REJECT (near-miss)
+
+Official 50-utt; control 15.1483 / 18.9773 (loops 0/4); F parent 14.619 / 18.182.
+
+| state | clean | ΔC | other | ΔO | loops c/o | verdict |
+|---|---:|---:|---:|---:|---:|---|
+| **1600** | **13.983** | **−1.17** | 19.432 | **+0.45** | 1 / 4 | clean gain; other above control → reject |
+| 2000 | 16.949 | +1.80 | 21.932 | +2.95 | 1 / 9 | worse |
+
+The prefix-state mix clearly helps `clean` (13.98 vs control 15.15) but `other`
+is +0.45 vs control (still ≤ F's 18.18 at 50 utt but above control) and clean
+loops rose 0→1. Fails the both-splits rule → **reject** (not promoted).
+Recorded as a near-miss alongside R14 (13.877/19.205); both feed R17.
