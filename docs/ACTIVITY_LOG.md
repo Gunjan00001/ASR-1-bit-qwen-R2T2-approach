@@ -1752,3 +1752,10 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   loops 0/0** vs control 15.148/18.977. Strong both-splits win; 100-utt
   confirmation `20842` running. R22 p=.15 step1600 clean **14.089 (−1.06)**
   (other pending). 20829 (R21 state1200) stopped after decision states.
+
+- **R21 100-utt step2000 confirmation (2026-12-20): clean 14.3173 (−1.44,
+  CI [−3.30,+0.44]), other 18.8562 (−1.13, CI [−3.68,+1.50])** vs control
+  15.7546/19.9887. Both point estimates below but CIs include 0 (strict CI
+  rule not met). **Full-split confirmation launched** `20843` clean n=2620 and
+  `20844` other n=2939, exact-Q semantics vs control full C 17.021/22.884,
+  24 h walltime each. R22/R23/R24 sweeps still running.

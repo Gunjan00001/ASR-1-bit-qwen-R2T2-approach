@@ -123,3 +123,20 @@ and its official `other` plus 100-utt confirmation are running (`20829`,
 Step 2000 dominates step 1600 on both splits. **100-utt paired confirmation
 for step 2000** running (`20842`, control 15.7546 / 19.9887); step-1600
 confirmation was weak (deltas −0.61 / −0.34, CIs include 0).
+
+### R21 step-2000 100-utt confirmation (2026-12-20)
+
+Control 100-utt 15.7546 / 19.9887; paired bootstrap 10 000, seed 0.
+
+| split | R21 step2000 | Δ | 95% CI | better/worse utts |
+|---|---:|---:|---|---|
+| clean | **14.3173** | **−1.4373** | [−3.301, +0.436] | 19 / 37 (44 ties) |
+| other | **18.8562** | **−1.1325** | [−3.681, +1.505] | 19 / 31 (50 ties) |
+
+Both point estimates improve (larger than step-1600's −0.61/−0.34), but the
+paired CIs still include zero (same caveat as R18: the strict CI-excluding rule
+is not met, the point-estimate both-below rule is). R21 is therefore the
+**candidate**, not yet a promotion. **Full-split confirmation launched**:
+`20843` clean n=2 620 and `20844` other n=2 939, exact-Q semantics
+(`--materialize-effective 1`) against the committed control full C artifacts
+**17.021 / 22.884** (24 h walltime each).
