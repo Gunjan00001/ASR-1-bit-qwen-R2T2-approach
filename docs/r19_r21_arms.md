@@ -58,3 +58,25 @@ R19: annealing stochastic precision to zero loses the clean gain of the
 fixed p=0.25 arm (13.32 at 100 utt) and only keeps a small other gain; fails
 the both-splits rule (clean +0.95, loops 0→4). Reject. R14-U2 launched as the
 declared follow-up in parallel (`20815`).
+
+### R20, R21, U2 results (2026-12-20)
+
+**R20 prefix-state + unfreeze — REJECT.**
+| state | clean | ΔC | other | ΔO | loops c/o |
+|---|---:|---:|---:|---:|---:|
+| 1600 | 16.949 | +1.80 | 19.659 | +0.68 | 0 / 1 |
+| 2000 | 14.831 | −0.32 | (eval stopped) | — | 12 / — |
+Both splits worse at 1600; step2000 clean carries 12 loops (loops up). Reject.
+The R13+R14 stack destabilises like R17: individual clean-gainers do not
+compose.
+
+**R14-U2 (unfreeze audio tower too) — REJECT.**
+| state | clean | ΔC | other | ΔO | loops c/o |
+|---|---:|---:|---:|---:|---:|
+| 1600 | 14.513 | −0.63 | 20.795 | +1.82 | 0 / 1 |
+Clean improves but other regresses +1.82 (worse than U1's +0.23) → reject.
+U1 (embed/norm only) remains the better high-precision scope.
+
+**R21 clean-360-only — sweep running** (`eval_r5`, RUN_TAG=r10b; states
+1600/2000/1200). Training in-loop at 1500: guardrail 10.59, offline ternary
+11.33.

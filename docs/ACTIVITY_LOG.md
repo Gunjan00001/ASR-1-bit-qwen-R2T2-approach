@@ -1717,3 +1717,7 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
 - **Early sweep readings (50 utt):** R20 step1600 16.949/19.659 (worse both; clean
   worse → reject); step2000 clean 14.831 but 12 loops (reject). U2 step1600
   clean **14.513 (−0.63)**; other pending.
+
+- **R20 rejected** (1600 16.949/19.659; 2000 clean 14.831 w/ 12 loops).
+  **R14-U2 rejected** (1600 14.513 clean / 20.795 other +1.82). Both sweeps
+  stopped after decision states. **R21 sweep launched** (RUN_TAG=r10b).
