@@ -20,6 +20,7 @@ unset CUDA_VISIBLE_DEVICES
 
 STEPS="${STEPS:-2000}"
 PREFIX_ROLLOUT_N="${PREFIX_ROLLOUT_N:-300}"
+MIX_FRAC="${MIX_FRAC:-0.1}"
 ABORT_MAX_GRAD="${ABORT_MAX_GRAD:-0}"
 TAG="${RUN_TAG:-r13_s${STEPS}}"
 SAVE_DIR="data/checkpoints/qat_stream_${TAG}"
@@ -67,7 +68,7 @@ export CUDA_VISIBLE_DEVICES="${QAT_GPU:-$PICK}"
   --op-mix-frac 0.5 \
   --op-chunk-ms 320 \
   --prefix-rollout-n "$PREFIX_ROLLOUT_N" \
-  --prefix-mix-frac 0.1 \
+  --prefix-mix-frac "$MIX_FRAC" \
   --state-distill-weight 0.05 \
   --state-distill-layer 20 \
   --state-distill-normalize 1 \
