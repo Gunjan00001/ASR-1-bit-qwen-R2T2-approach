@@ -140,3 +140,24 @@ is not met, the point-estimate both-below rule is). R21 is therefore the
 `20843` clean n=2 620 and `20844` other n=2 939, exact-Q semantics
 (`--materialize-effective 1`) against the committed control full C artifacts
 **17.021 / 22.884** (24 h walltime each).
+
+
+## R25 — clean-360 pool replication and scaling (pre-registration, 2026-12-20)
+
+After R21's 50-utt both-splits win (step2000 **11.758 / 16.136**; 100-utt
+point estimates −1.44 / −1.13 but CIs include 0), two single-variable data
+follow-ups on the same 12,000-utt clean-360 cache (9.6 GB, 43 h):
+
+- **R25a — resampled 6 000** (`RUN_TAG=r25a_s2000, ALIGNED_N=6000`): identical
+  training counts to R21 (aligned-n 6000, op-max-samples 2400, train-n 2400)
+  but drawn from the shuffled 12k pool — tests whether the R21 gain survives a
+  different clean-360 sample (robustness/replication).
+- **R25b — wider aligned pool** (`RUN_TAG=r25b_s2000, ALIGNED_N=12000`): all
+  12k in the aligner candidate pool, same op/train budget (2400/2400) — tests
+  whether more unseen clean speakers at fixed training budget helps further.
+
+Acceptance identical: 50-utt sweep states 1600/2000/1200; both splits strictly
+below 15.1483 / 18.9773, loops not increased (≤0/4), then 100-utt paired
+confirmation vs 15.7546 / 19.9887. Reject if either split worse or loops rise.
+Launcher `scripts/qat_stream_r25.pbs` (24 h walltime; aligner WordsCache
+autosave/resume applies if a job is killed during the long alignment).
