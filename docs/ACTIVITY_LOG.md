@@ -1708,3 +1708,12 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
 - **R20 sweep `20822`** running: step1600 clean 16.949 (vs control 15.148) —
   already above control; other pending. R21 (`20803`) alignment 5700/6000 at
   22.8 ks.
+
+- **R22/R23 launched (2026-12-20).** Interpolation arms after signal review:
+  `20827` R22 stochastic precision p=0.15 (between R12 p=.125 clean-tie/other
+  −.91 and R16b p=.25 clean −1.38/other +2.73); `20828` R23 prefix-state mix
+  0.05 (half R13's 0.1 share). Prereg docs/r22_r23_arms.md. Queue full (5):
+  R21 `20803` (training ~1250/2000), R20 sweep `20822`, U2 sweep `20823`.
+- **Early sweep readings (50 utt):** R20 step1600 16.949/19.659 (worse both; clean
+  worse → reject); step2000 clean 14.831 but 12 loops (reject). U2 step1600
+  clean **14.513 (−0.63)**; other pending.
