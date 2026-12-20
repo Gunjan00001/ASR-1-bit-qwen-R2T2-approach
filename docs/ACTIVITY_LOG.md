@@ -1721,3 +1721,10 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
 - **R20 rejected** (1600 16.949/19.659; 2000 clean 14.831 w/ 12 loops).
   **R14-U2 rejected** (1600 14.513 clean / 20.795 other +1.82). Both sweeps
   stopped after decision states. **R21 sweep launched** (RUN_TAG=r10b).
+
+- **R24 LoRA arm launched (`20830`, `ARM=lora8`)**: zero-initialized rank-8
+  LoRA branch on every BitLinear (b12 recipe, 2 000 steps). So= eager; first
+  untried capacity recipe since unfreezing. `--lora-rank` added to trainer &
+  evaluator; 6 new tests (test_lora.py). Prereg appended to
+  docs/r22_r23_arms.md. R22 `20827`/R23 `20828` training; R21 eval `20829`;
+  R21 train `20803` at ~? finish.
