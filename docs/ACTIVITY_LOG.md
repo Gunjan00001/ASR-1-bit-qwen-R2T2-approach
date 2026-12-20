@@ -1734,3 +1734,10 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   15.148/18.977. First arm to pass the both-splits rule at 50 utt. 100-utt
   paired confirmation launched (`20833`, RUN_TAG=r10b). R22 p=.15 trained
   (log step2000); sweep `20834` queued. R23 at ~step 1000; R24 LoRA at ~1500.
+
+- **R21 sweep progress (2026-12-20):** step2000 clean **11.758 (−3.39)**;
+  100-utt clean 15.146 (vs control 15.7546, −0.61). `other` at step2000 and
+  100-utt `other` pending (jobs `20829`/`20833`).
+- **R23 (mix 0.05) & R24 (LoRA-8) training complete** (2,000 steps, no abort).
+  Sweeps launched: `20840` R23, `20841` R24 with `LORA_RANK=8` (R21 sweep
+  `20829`, R21 n100 `20833`, R22 sweep `20834` also running; 5 slots full).
