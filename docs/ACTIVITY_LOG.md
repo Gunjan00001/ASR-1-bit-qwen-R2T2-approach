@@ -1728,3 +1728,9 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   evaluator; 6 new tests (test_lora.py). Prereg appended to
   docs/r22_r23_arms.md. R22 `20827`/R23 `20828` training; R21 eval `20829`;
   R21 train `20803` at ~? finish.
+
+- **R21 breakthrough (2026-12-20): clean-360-only data pool step1600 =
+  **12.500 clean (−2.65) / 16.477 other (−2.50)**, loops 0/0 vs control
+  15.148/18.977. First arm to pass the both-splits rule at 50 utt. 100-utt
+  paired confirmation launched (`20833`, RUN_TAG=r10b). R22 p=.15 trained
+  (log step2000); sweep `20834` queued. R23 at ~step 1000; R24 LoRA at ~1500.

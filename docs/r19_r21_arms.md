@@ -80,3 +80,18 @@ U1 (embed/norm only) remains the better high-precision scope.
 **R21 clean-360-only — sweep running** (`eval_r5`, RUN_TAG=r10b; states
 1600/2000/1200). Training in-loop at 1500: guardrail 10.59, offline ternary
 11.33.
+
+### R21 clean-360-only — FIRST BOTH-SPLITS WIN (50 utt, provisional pending 100-utt)
+
+| state | clean | ΔC | other | ΔO | loops c/o |
+|---|---:|---:|---:|---:|---:|
+| **1600** | **12.500** | **−2.65** | **16.477** | **−2.50** | 0 / 0 |
+| 2000 | pending | | pending | | |
+
+Clean-360-only new-domain cache (6 000 utts, 21.0 h; same b12 recipe/counts):
+**both splits strictly below the control**, loops 0/0 ≤ control 0/4. This is
+the first arm since retention to pass the 50-utt both-splits rule. **R18-style
+100-utt paired confirmation launched** (`eval_n100.pbs`, RUN_TAG=r10b,
+STEP=1600, job `20833`); control 100-utt 15.7546 / 19.9887. Promotion requires
+this confirmation. The R10-D1 loss was therefore the `other/train.500` half,
+not new-domain clean speakers.
