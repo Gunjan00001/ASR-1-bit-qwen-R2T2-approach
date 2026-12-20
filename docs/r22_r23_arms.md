@@ -73,3 +73,17 @@ step1600 16.843 / 20.341 (+1.70 / +1.36), loops 0/4; step2000 16.737 / 28.523
 step1600 15.148 (tie) / 21.25 (+2.27 other), loops 0/1; step2000 15.678 /
 24.432 (12/1). Reject; the adapter capacity did not recover `other` and base
 training around it destabilised the pair.
+
+### R22 100-utt paired confirmation (step1600) — weak/borderline pass
+
+Control 100-utt 15.7546 / 19.9887; paired bootstrap 10 000, seed 0.
+
+| split | R22 step1600 | Δ | 95% CI | better/worse |
+|---|---:|---:|---|---|
+| clean | **14.6490** | **−1.1056** | [−3.498, +1.368] | 25 / 33 (42 ties) |
+| other | **19.6489** | **−0.3398** | [−2.585, +1.997] | 27 / 27 (46 ties) |
+
+Both point estimates below control at 100 utt (loops 0/0), CIs include zero —
+consistent with R21's weak confirmation. **R22 full-split clean** launched
+(`20869`, exact-Q, 24 h) against full-C 17.021/22.884; `other` full split
+pends a free slot. Neither R21 nor R22 is a strict CI-confirmed promotion yet.

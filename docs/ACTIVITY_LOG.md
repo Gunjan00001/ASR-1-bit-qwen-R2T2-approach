@@ -1770,3 +1770,8 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   12k cache, ALIGNED_N=6000, same budget) and `20863` R25b (ALIGNED_N=12000,
   same op/train budget); 24 h walltime, aligner cache autosave/resume. Along
   with full-split R21 `20843`/`20844` and R22 100-utt `20861` queue is full.
+
+- **R22 100-utt step1600: clean 14.649 (−1.11, CI [−3.50,+1.37]) / other
+  19.6489 (−0.34, CI [−2.58,+2.00]), loops 0/0** — both point estimates below
+  (weak, CIs include 0). R22 full-split clean launched `20869`; R25a `20862`
+  running and R25b `20863` queued; R21 full splits `20843`/`20844` at ~3 h.
