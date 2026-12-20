@@ -1765,3 +1765,8 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   13.771/19.091. **R23 (mix .05): 16.84/20.34 → reject.** **R24 LoRA-8:
   15.15/21.25 → reject.** R21 full-split confirmation still running
   (`20843`/`20844`).
+
+- **R25 replication/scaling launched (2026-12-20):** `20862` R25a (clean-360
+  12k cache, ALIGNED_N=6000, same budget) and `20863` R25b (ALIGNED_N=12000,
+  same op/train budget); 24 h walltime, aligner cache autosave/resume. Along
+  with full-split R21 `20843`/`20844` and R22 100-utt `20861` queue is full.
