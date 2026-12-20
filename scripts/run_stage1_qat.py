@@ -149,6 +149,12 @@ def parse_args() -> argparse.Namespace:
              "step by alternating assignment/update instead of one-shot mean|W|.",
     )
     p.add_argument(
+        "--lora-rank", type=int, default=0,
+        help="R24: add a zero-initialized LoRA branch of this rank to every "
+             "BitLinear (0 = off). Adapters are trainable and saved in "
+             "checkpoints; evaluation must pass the same --lora-rank.",
+    )
+    p.add_argument(
         "--outlier-frac", type=float, default=0.0,
         help="R11: keep the top-frac output rows (by L2 norm) of every BitLinear "
              "at full precision (0 = off). Mask is selected from the loaded "
@@ -438,6 +444,7 @@ def main() -> int:
             stochastic=bool(args.quant_stochastic),
             ternary_offset=bool(args.ternary_offset),
             ternary_init=args.ternary_init,
+            lora_rank=args.lora_rank,
         )
     else:
         apply_layer_policy(
@@ -449,6 +456,7 @@ def main() -> int:
             stochastic=bool(args.quant_stochastic),
             ternary_offset=bool(args.ternary_offset),
             ternary_init=args.ternary_init,
+            lora_rank=args.lora_rank,
         )
 # Replace the chosen projections with quantized layers. The policy decides
 # *which* matrices (attention only / +FFN / all), the bit width decides how

@@ -210,7 +210,10 @@ def freeze_non_bitlinear(model: nn.Module) -> int:
         param.requires_grad_(False)
     for module in model.modules():
         if isinstance(module, BitLinear):
-            for param in (module.weight, module.bias, module.weight_scale):
+            for param in (
+                module.weight, module.bias, module.weight_scale,
+                module.lora_a, module.lora_b,
+            ):
                 if param is not None:
                     param.requires_grad_(True)
     return trainable_parameter_count(model)

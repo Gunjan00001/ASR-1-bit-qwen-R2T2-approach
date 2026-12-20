@@ -14,6 +14,8 @@ Locked interface: ``BitLinear(in_dim, out_dim, bit_width, quantize_activations)`
 
 from __future__ import annotations
 
+import math
+
 import torch
 import torch.nn.functional as F
 from torch import nn
@@ -65,6 +67,7 @@ class BitLinear(nn.Module):
         stochastic: bool = False,
         ternary_offset: bool = False,
         ternary_init: str = "meanabs",
+        lora_rank: int = 0,
     ):
         super().__init__()
         self.in_features = in_features
@@ -98,6 +101,18 @@ class BitLinear(nn.Module):
         else:
             self.register_parameter("bias", None)
         nn.init.kaiming_uniform_(self.weight, a=5 ** 0.5)
+        # R24: optional LoRA branch on the quantized projection (QLoRA-style).
+        # B is zero-initialized so the model starts exactly at the base model.
+        self.lora_rank = int(lora_rank or 0)
+        if self.lora_rank > 0:
+            self.lora_scale = 1.0
+            self.lora_a = nn.Parameter(torch.empty(self.lora_rank, in_features))
+            self.lora_b = nn.Parameter(torch.zeros(out_features, self.lora_rank))
+            nn.init.kaiming_uniform_(self.lora_a, a=math.sqrt(5))
+        else:
+            self.lora_scale = 0.0
+            self.register_parameter("lora_a", None)
+            self.register_parameter("lora_b", None)
         if learnable_scale:
             # Log-parameterized scale: ``weight_scale`` holds log(gamma), so the
             # effective scale stays strictly positive and updates are
@@ -223,8 +238,12 @@ class BitLinear(nn.Module):
             x = x + (quantized - x).detach()
         if self._effective_cached:
             # ``weight`` is already the exact effective Q (no shadow math).
-            return F.linear(x, self.weight, self.bias)
-        return F.linear(x, self._quantized_weight(), self.bias)
+            out = F.linear(x, self.weight, self.bias)
+        else:
+            out = F.linear(x, self._quantized_weight(), self.bias)
+        if self.lora_a is not None:
+            out = out + F.linear(F.linear(x, self.lora_a), self.lora_b) * self.lora_scale
+        return out
 
     @classmethod
     def from_linear(cls, linear: nn.Linear, **kwargs) -> BitLinear:
@@ -251,7 +270,8 @@ class BitLinear(nn.Module):
             f"in_features={self.in_features}, out_features={self.out_features}, "
             f"bit_width={self.bit_width}, quantize_activations={self.quantize_activations}, "
             f"group_size={self.group_size}, learnable_scale={self.learnable_scale}, "
-            f"ternary_offset={self.ternary_offset}, ternary_init={self.ternary_init}"
+            f"ternary_offset={self.ternary_offset}, ternary_init={self.ternary_init}, "
+            f"lora_rank={self.lora_rank}"
         )
 
 

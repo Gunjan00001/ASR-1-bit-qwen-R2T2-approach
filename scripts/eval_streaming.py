@@ -91,6 +91,10 @@ def parse_args() -> argparse.Namespace:
              "15.15/18.98), scripts/eval_b12_actoff.pbs.",
     )
     p.add_argument(
+        "--lora-rank", type=int, default=0,
+        help="R24: LoRA rank the checkpoint was trained with (must match).",
+    )
+    p.add_argument(
         "--outlier-frac", type=float, default=0.0,
         help="R11: if the checkpoint carries no outlier-row masks, select the "
              "top-frac rows by L2 norm from the loaded weights (0 = off).",
@@ -229,6 +233,7 @@ def main() -> int:
                     group_size=args.group_size or None, learnable_scale=True,
                     ternary_offset=bool(args.ternary_offset),
                     ternary_init=args.ternary_init,
+                    lora_rank=args.lora_rank,
                 )
                 step = load_checkpoint(args.checkpoint, model)
                 policy = "ptq+checkpoint"
@@ -274,12 +279,14 @@ def main() -> int:
                     group_size=args.group_size or None, learnable_scale=True,
                     ternary_offset=bool(args.ternary_offset),
                     ternary_init=args.ternary_init,
+                    lora_rank=args.lora_rank,
                 )
             else:
                 apply_layer_policy(model, args.policy, bit_width=args.bit_width,
                                    group_size=args.group_size or None, learnable_scale=True,
                                    ternary_offset=bool(args.ternary_offset),
-                                   ternary_init=args.ternary_init)
+                                   ternary_init=args.ternary_init,
+                                   lora_rank=args.lora_rank)
             policy = "mixed" if fp16_layers else args.policy
             if args.checkpoint:
                 step = load_checkpoint(args.checkpoint, model)
@@ -364,6 +371,7 @@ def main() -> int:
         "ternary_offset": bool(args.ternary_offset),
         "ternary_init": args.ternary_init,
         "activation_quant": bool(args.activation_quant),
+        "lora_rank": args.lora_rank or None,
         "outlier_frac": args.outlier_frac or None,
         "outlier_rows": outlier_row_count(model),
         "embed_quant_bits": args.embed_quant_bits or None,

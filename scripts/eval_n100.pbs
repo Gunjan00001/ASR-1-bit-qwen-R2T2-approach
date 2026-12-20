@@ -40,7 +40,7 @@ for SPLIT in $SPLITS; do
   echo "=== R18 n100 $TAG step$STEP $SPLIT ===" | tee -a "$LOG"
   "$PY" scripts/eval_streaming.py --model "$MODEL" \
     --checkpoint "$CKPT" --policy decoder_attn_ffn --bit-width 1.58 \
-    --chunk-ms 320 --n 100 --config "$SPLIT" --conditions quantized \
+    --chunk-ms 320 --n 100 --config "$SPLIT" --conditions quantized --lora-rank "${LORA_RANK:-0}" \
     --max-new-tokens 32 --unfixed-token-num 5 --lsp-margin-words 3 --lsp-truncate-loops 1 \
     --out "artifacts/stage1/streaming_${TAG}_n100_step${STEP}_${SPLIT}.json" 2>&1 | tee -a "$LOG"
   [ "${PIPESTATUS[0]}" -ne 0 ] && exit 3

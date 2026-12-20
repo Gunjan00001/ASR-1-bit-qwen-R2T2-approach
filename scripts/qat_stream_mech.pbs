@@ -36,6 +36,7 @@ case "$ARM" in
   unfreeze_stoch) ARM_FLAGS=(--unfreeze-patterns "embed_tokens,lm_head,norm" --stochastic-precision 0.125) ;;
   stochanneal)   ARM_FLAGS=(--stochastic-precision 0.25 --stochastic-precision-final 0.0) ;;
   stochp015)     ARM_FLAGS=(--stochastic-precision 0.15) ;;
+  lora8)         ARM_FLAGS=(--lora-rank 8) ;;
   *) echo "unknown ARM=$ARM (outlier|stochprecision|unfreeze|unfreeze_tower)" >&2; exit 2 ;;
 esac
 

@@ -58,7 +58,7 @@ for STATE in "${STATE_LIST[@]}"; do
     echo "=== $TAG step$STATE $SPLIT @320ms ===" | tee -a "$LOG"
     "$PY" scripts/eval_streaming.py --model "$MODEL" \
       --checkpoint "$CKPT" --policy decoder_attn_ffn --bit-width 1.58 \
-      --chunk-ms 320 --n 50 --config "$SPLIT" \
+      --chunk-ms 320 --n 50 --config "$SPLIT" --lora-rank "${LORA_RANK:-0}" \
       --max-new-tokens 32 --unfixed-token-num 5 --lsp-margin-words 3 --lsp-truncate-loops 1 \
       "${ARM_FLAGS[@]}" \
       --out "artifacts/stage1/streaming_${TAG}_step${STATE}_${SPLIT}.json" 2>&1 | tee -a "$LOG"

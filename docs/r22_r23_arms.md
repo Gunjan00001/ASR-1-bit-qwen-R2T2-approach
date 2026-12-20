@@ -27,3 +27,24 @@ strictly below 15.1483 / 18.9773**, loops not increased (≤0/4), then 100-utt
 paired confirmation vs 15.7546 / 19.9887. Reject if either split worse or loops
 rise. Gate ≤3.74/≤6.11 unchanged. One dose each; no further sweep without a
 pass.
+
+## R24 — LoRA adapters on the ternary backbone (pre-registration, 2026-12-20)
+
+**Untried.** The repo never implemented LoRA (old torchao incompatibility, then
+the path was dropped). QLoRA-style practice keeps the low-bit backbone and adds
+a small fp16 low-rank branch per projection. Added here as an optional
+`lora_rank` on every `BitLinear`: `y = W_ternary x + (alpha/r) x A B` with
+`lora_a` kaiming and `lora_b = 0` so the model starts exactly at the base.
+
+**Arm R24 (`ARM=lora8`).** b12 aligned recipe from `qat_17b_recover7/last.pt`
+(identical data/steps/lr/teacher to the control) with `--lora-rank 8` on all
+196 decoder projections. The base shadow weights + scales remain trainable
+(the standard `freeze_non_bitlinear` now also unfreezes `lora_a/lora_b`);
+LoRA adds ~? M params (report exact once built). Checkpoints include the LoRA
+parameters; evaluation uses the same `--lora-rank 8` (evaluator flag added).
+
+**Acceptance.** Same both-splits rule: both 50-utt splits strictly below
+15.1483 / 18.9773, loops not increased (≤0/4), then 100-utt paired confirmation
+vs 15.7546 / 19.9887. Reject if either split worse. Gate unchanged. Note: a
+LoRA model's deployed form is ternary backbone + tiny fp16 adapters; report
+parameter/byte cost explicitly.
