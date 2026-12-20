@@ -95,3 +95,20 @@ the first arm since retention to pass the 50-utt both-splits rule. **R18-style
 STEP=1600, job `20833`); control 100-utt 15.7546 / 19.9887. Promotion requires
 this confirmation. The R10-D1 loss was therefore the `other/train.500` half,
 not new-domain clean speakers.
+
+### R21 100-utt confirmation at step 1600 (2026-12-20)
+
+Control 100-utt 15.7546 / 19.9887. Paired bootstrap 10 000 resamples, seed 0.
+
+| split | R21 step1600 | Δ vs control | 95% CI | better/worse utts |
+|---|---:|---:|---|---|
+| clean | **15.1465** | **−0.6081** | [−2.707, +1.613] | 21 / 36 (43 ties) |
+| other | **19.6489** | **−0.3398** | [−2.679, +1.904] | 23 / 27 (50 ties) |
+
+Both 100-utt point estimates are below the 100-utt control, but both
+bootstrap CIs include zero (the 50-utt margin does not fully replicate at the
+harder 100-utt set). Under the R21 prereg wording ("100-utt paired
+confirmation") this is a **weak confirmation**; under R18's stricter CI rule
+it is **not confirmed**. Step-2000 is the better 50-utt state (clean 11.758)
+and its official `other` plus 100-utt confirmation are running (`20829`,
+`20842`); the final promotion decision waits on those.

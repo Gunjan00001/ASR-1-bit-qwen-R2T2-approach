@@ -1741,3 +1741,9 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
 - **R23 (mix 0.05) & R24 (LoRA-8) training complete** (2,000 steps, no abort).
   Sweeps launched: `20840` R23, `20841` R24 with `LORA_RANK=8` (R21 sweep
   `20829`, R21 n100 `20833`, R22 sweep `20834` also running; 5 slots full).
+
+- **R21 100-utt confirmation (step1600)**: clean **15.1465** (−0.61,
+  CI [−2.71,+1.61]) / other **19.6489** (−0.34, CI [−2.68,+1.90]) vs control
+  15.7546/19.9887. Both point estimates below, both CIs include 0 → weak
+  confirmation only. Step2000 (50-utt clean 11.758) 100-utt confirmation
+  launched (`20842`); step2000 official other pending (`20829`).
