@@ -48,3 +48,28 @@ parameters; evaluation uses the same `--lora-rank 8` (evaluator flag added).
 vs 15.7546 / 19.9887. Reject if either split worse. Gate unchanged. Note: a
 LoRA model's deployed form is ternary backbone + tiny fp16 adapters; report
 parameter/byte cost explicitly.
+
+## Results (2026-12-20)
+
+Control 15.1483 / 18.9773 (loops 0/4); 100-utt control 15.7546 / 19.9887.
+
+### R22 p=0.15 — PASSES the 50-utt both-splits rule at step 1600
+
+| state | clean | ΔC | other | ΔO | loops c/o | verdict |
+|---|---:|---:|---:|---:|---:|---|
+| **1600** | **14.089** | **−1.06** | **17.500** | **−1.48** | 0 / 0 | **passes → 100-utt confirmation launched** |
+| 2000 | 13.771 | −1.38 | 19.091 | +0.11 | 0 / 0 | clean better, other worse |
+
+At p=0.15 the two splits improve together, unlike p=0.125 (clean tie) and
+p=0.25 (other +2.73). R22 step1600 is the **second** arm to pass 50-utt both
+splits (after R21 data). 100-utt confirmation: `eval_n100.pbs`
+(RUN_TAG=mech_stochp015_s2000 STEP=1600).
+
+### R23 mix 0.05 — REJECT
+step1600 16.843 / 20.341 (+1.70 / +1.36), loops 0/4; step2000 16.737 / 28.523
+(20 loops). Reject.
+
+### R24 LoRA-8 — REJECT
+step1600 15.148 (tie) / 21.25 (+2.27 other), loops 0/1; step2000 15.678 /
+24.432 (12/1). Reject; the adapter capacity did not recover `other` and base
+training around it destabilised the pair.

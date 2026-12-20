@@ -1759,3 +1759,9 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   rule not met). **Full-split confirmation launched** `20843` clean n=2620 and
   `20844` other n=2939, exact-Q semantics vs control full C 17.021/22.884,
   24 h walltime each. R22/R23/R24 sweeps still running.
+
+- **R22 p=.15 step1600 14.089 clean (−1.06) / 17.500 other (−1.48, loops 0/0)
+  — passes both-splits rule**; 100-utt confirmation launched. Step2000
+  13.771/19.091. **R23 (mix .05): 16.84/20.34 → reject.** **R24 LoRA-8:
+  15.15/21.25 → reject.** R21 full-split confirmation still running
+  (`20843`/`20844`).
