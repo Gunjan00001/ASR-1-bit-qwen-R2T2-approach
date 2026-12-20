@@ -112,3 +112,14 @@ confirmation") this is a **weak confirmation**; under R18's stricter CI rule
 it is **not confirmed**. Step-2000 is the better 50-utt state (clean 11.758)
 and its official `other` plus 100-utt confirmation are running (`20829`,
 `20842`); the final promotion decision waits on those.
+
+### R21 step-2000 official 50-utt (2026-12-20)
+
+| state | clean | ΔC | other | ΔO | loops c/o |
+|---|---:|---:|---:|---:|---:|
+| 1600 | 12.500 | −2.65 | 16.477 | −2.50 | 0 / 0 |
+| **2000** | **11.758** | **−3.39** | **16.136** | **−2.84** | 0 / 0 |
+
+Step 2000 dominates step 1600 on both splits. **100-utt paired confirmation
+for step 2000** running (`20842`, control 15.7546 / 19.9887); step-1600
+confirmation was weak (deltas −0.61 / −0.34, CIs include 0).

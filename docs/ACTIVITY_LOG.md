@@ -1747,3 +1747,8 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   15.7546/19.9887. Both point estimates below, both CIs include 0 → weak
   confirmation only. Step2000 (50-utt clean 11.758) 100-utt confirmation
   launched (`20842`); step2000 official other pending (`20829`).
+
+- **R21 step2000 official 50-utt: 11.758 clean (−3.39) / 16.136 other (−2.84),
+  loops 0/0** vs control 15.148/18.977. Strong both-splits win; 100-utt
+  confirmation `20842` running. R22 p=.15 step1600 clean **14.089 (−1.06)**
+  (other pending). 20829 (R21 state1200) stopped after decision states.
