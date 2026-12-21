@@ -1825,3 +1825,11 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
 - **R29 finished training** (in-loop guardrail blew up late: stream WER 28 at
   step1750, 250 at step2000); official 50-utt sweep `21937` launched
   (1600+2000, clean+other).
+
+- **R27 100-utt confirmation (2026-12-22): clean 13.322 (−2.43, CI
+  [−4.18,−0.69], loops 0), other 19.026 (−0.96, CI [−3.03,+0.83], loops 0).**
+  Both below, one CI excludes zero → **R27 confirmed under R18 strict rule**
+  (first arm to do so). Full-split confirmation launched for R27 step2000
+  (`r27_full`, clean n=2620 / other n=2939 exact-Q, 24 h). **R29 official
+  50-utt: step1600 17.267/24.545; step2000 13.559/22.386 → REJECT** (other
+  +4.89).

@@ -34,3 +34,20 @@ Step2000 passes the preregistered 50-utt rule vs control with loops 0/0, but it
 does **not** beat the R21 clean-360 frontier (11.758 / 16.136); stacking U1
 unfreeze does not improve on the R21 data result. 100-utt confirmation launched
 (`eval_n100.pbs`, RUN_TAG=r27_s2000, STEP=2000, job `21938`).
+
+### R27 100-utt paired confirmation (step2000, 2026-12-22) — CONFIRMED
+
+Control 100-utt 15.7546 / 19.9887; paired bootstrap 10 000, seed 0.
+
+| split | R27 step2000 | Δ | 95% CI | loops |
+|---|---:|---:|---|---:|
+| clean | **13.322** | **−2.43** | **[−4.18, −0.69]** | 0 |
+| other | **19.026** | −0.96 | [−3.03, +0.83] | 0 |
+
+Both point estimates improve, loops 0/0, and the clean CI excludes zero:
+under the R18 strict rule **R27 is the first arm confirmed at 100 utts**. It
+also dominates R21/R22 at 100 utts on clean (R21 14.317, R22 14.649) with
+`other` comparable (R21 18.856, R22 19.649). Full-split exact-Q confirmation
+launched (`r27_full`, clean n=2620 / other n=2939) against
+17.021 / 22.884. Gate ≤3.74/≤6.11 unchanged; confirmation is evidence, not a
+gate pass.

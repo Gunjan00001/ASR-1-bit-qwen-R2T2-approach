@@ -18,3 +18,16 @@ step1600, fresh cosine at **halved LR 1.25e-6**, same b12 aligned recipe/data
 both splits with loops not increased (≤0/4), then 100-utt paired confirmation.
 Reject if either split worse vs that frontier. Gate unchanged. One dose; no LR
 sweep.
+
+## Results (2026-12-22) — REJECT
+
+Official 50-utt (control 15.1483 / 18.9773; R22 frontier 14.089 / 17.500):
+
+| state | clean | other | loops c/o | verdict |
+|---|---:|---:|---:|---|
+| 1600 | 17.267 | 24.545 | 0 / 0 | both worse |
+| 2000 | 13.559 | 22.386 | 0 / 0 | other +4.89 → reject |
+
+Half-LR continuation from R22 step1600 does not extend the stochastic-precision
+winner; `other` degrades sharply (as in R28's clean-360 continuation). Close
+the continuation direction for both frontier checkpoints.
