@@ -1798,3 +1798,9 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
 - **R25 100-utt confirmations (2026-12-21):** R25a clean 14.373 (−1.38) /
   other 20.102 (+0.11) → not confirmed; R25b clean 24.931 (+9.18, 73 loops) /
   other 19.196 → reject. R27 combo job OOM'd from co-tenant; retrying.
+
+- **R28/R29 launched (2026-12-21):** R27 retry `21826` running; R28 (half-LR
+  continuation from R21 step2000, `21828`) queued; R29 (half-LR continuation
+  from R22 step1600, stoch p=.15, prereg `docs/r29_continue_stoch.md`)
+  submitted. R22 full-other `21636` ~9h in. Full `pytest -q` 573 passed, 2
+  skipped; `ruff check .` clean.
