@@ -130,3 +130,19 @@ arXiv 2607.21075).
   the identical b12 recipe. step1600 **16.95 / 22.05** (worse both); step2000
   **14.72 / 24.66** (+5.68 `other`) — split trade-off, reject. D2 not launched
   per stop rule. Prereg/results: [`docs/r10_data_scale.md`](r10_data_scale.md).
+
+## 2026-12-21 — R19–R26 closed; frontier and next wave
+
+Control b12 step1600: 15.148 / 18.977 (50 utt), 15.755 / 19.989 (100 utt),
+exact-Q full-C 17.021 / 22.884. Two arms meet the both-splits-below rule at
+50 and 100 utts (point estimates): **R21** clean-360 data step2000
+(11.758/16.136; 100-utt 14.317/18.856; full 15.752/20.857) and **R22**
+stochastic precision p=.15 step1600 (14.089/17.500; 100-utt 14.649/19.649;
+full 13.582/21.136, full clean CI [−5.74,−1.45] excludes 0, loops 19/134 vs
+203/358). Neither meets the strict R18 CI rule on both splits; gate
+≤3.74/≤6.11 unmet; no promotion, retained control unchanged. R19/R20/R23/
+R24/R25b/R26 rejected; R25a failed 100-utt confirmation (`other` +0.11).
+Running: R27 (clean-360 + U1 unfreeze), R28 (half-LR continuation of R21),
+R29 (half-LR continuation of R22). Details: `r19_r21_arms.md`,
+`r22_r23_arms.md`, `r26_data_stoch.md`, `r27_data_unfreeze.md`,
+`r28_continue.md`, `r29_continue_stoch.md`, `frontier_status_2026-12.md`.
