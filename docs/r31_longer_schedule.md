@@ -1,0 +1,19 @@
+# R31 — R27 recipe with a 3 000-step cosine schedule (pre-registration, 2026-12-22)
+
+**Context.** R27 step2000 (clean-360 + U1 unfreeze) is the first strict
+100-utt confirmed arm (13.322 / 19.026; 50-utt 12.606 / 16.477) and its
+step2000 beat step1600 on both 50-utt splits (14.513/19.659 → 12.606/16.477).
+Half-LR fresh-cosine continuations of the finished checkpoints destabilise
+(R28/R29: loops / `other` blow-up), so testing "does more optimization help?"
+requires a single longer schedule from the same init rather than a restart.
+
+**Single variable.** `--steps 3000` (cosine stretched to 3 000 steps), all
+else identical to R27. Checkpoints saved every 250; official 50-utt sweep at
+states 2000/2400/2800/3000 clean+other (step2000 is an internal replicate of
+R27 under the stretched schedule, not expected to match exactly).
+
+**Acceptance.** Same 50-utt both-splits rule vs control (15.1483 / 18.9773,
+loops ≤0/4) at the best state; to advance beyond R27 it must beat R27's
+confirmed 100-utt pair (13.322 / 19.026) in point estimate on both splits,
+then paired 100-utt confirmation vs control. Reject on either split worse or
+loops up. Gate unchanged. Launcher `scripts/qat_stream_r31.pbs`.
