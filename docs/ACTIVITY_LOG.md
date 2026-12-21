@@ -1789,3 +1789,8 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   R26 combo step1600 12.606 / 23.750 → reject. 100-utt confirmations launched
   `21733` (r25a) / `21734` (r25b); R21 remains strongest (11.758/16.136);
   R22 full-other `21636` still running (~4h40 in).
+
+- **R27 launched/queued (`21775`, clean-360 data + U1 unfreeze combo, prereg
+  docs/r27_data_unfreeze.md).** R25a/R25b 100-utt confirmations `21733/21734`
+  running (R25a clean 14.373 vs control 15.7546). R22 full-other `21636` at
+  7h25 (~8h left).
