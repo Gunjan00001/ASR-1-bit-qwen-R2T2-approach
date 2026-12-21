@@ -1816,3 +1816,12 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
 - **R27/R28 training completed (2026-12-21, ~3 h each, step2000 ckpts):**
   official 50-utt state sweeps (1600+2000, clean+other) submitted for both.
   R29 still running (`21830`, ~3 h in).
+
+- **R27 clean-360+U1 step2000: 12.606 / 16.477 (−2.54 / −2.50 vs control),
+  loops 0/0 — passes 50-utt both-splits** but does not beat R21 (11.758 /
+  16.136). 100-utt confirmation launched `21938`. R27 step1600 14.513/19.659
+  (other +0.68). **R28 half-LR continuation of R21: REJECT** (step1600
+  16.631/26.591 loops 21/16; step2000 15.784/63.864 loops 21/31).
+- **R29 finished training** (in-loop guardrail blew up late: stream WER 28 at
+  step1750, 250 at step2000); official 50-utt sweep `21937` launched
+  (1600+2000, clean+other).

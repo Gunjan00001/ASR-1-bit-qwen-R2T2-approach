@@ -20,3 +20,17 @@ train-n 2400; 2 000 steps; rev7 base; teacher KL 0.05), plus
 strictly below 15.1483 / 18.9773, loops not increased (≤0/4), then 100-utt
 paired confirmation vs 15.7546 / 19.9887. Reject if either split worse or
 loops rise; gate ≤3.74/≤6.11 unchanged. One dose.
+
+## Results (2026-12-21)
+
+Control 15.1483 / 18.9773 (loops 0/4), official 50-utt, 320 ms, quantized.
+
+| state | clean | ΔC | other | ΔO | loops c/o | verdict |
+|---|---:|---:|---:|---:|---:|---|
+| 1600 | 14.513 | −0.64 | 19.659 | +0.68 | 0 / 0 | fails both-splits |
+| **2000** | **12.606** | **−2.54** | **16.477** | **−2.50** | **0 / 0** | **passes 50-utt both-splits → 100-utt confirmation** |
+
+Step2000 passes the preregistered 50-utt rule vs control with loops 0/0, but it
+does **not** beat the R21 clean-360 frontier (11.758 / 16.136); stacking U1
+unfreeze does not improve on the R21 data result. 100-utt confirmation launched
+(`eval_n100.pbs`, RUN_TAG=r27_s2000, STEP=2000, job `21938`).

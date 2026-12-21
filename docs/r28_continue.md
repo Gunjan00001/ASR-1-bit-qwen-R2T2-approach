@@ -16,3 +16,18 @@ bases; fresh high LR can destabilise), same clean-360 cache, counts, steps
 11.758 / 16.136 at 50 utt; 100-utt both 14.317/18.856) on both 50-utt splits
 with loops not increased (≤0/4), then 100-utt paired confirmation. Reject if
 either split worse vs that frontier. Gate unchanged. One dose; no LR sweep.
+
+## Results (2026-12-21) — REJECT
+
+Control 15.1483 / 18.9773 (loops 0/4).
+
+| state | clean | ΔC | other | ΔO | loops c/o | verdict |
+|---|---:|---:|---:|---:|---:|---|
+| 1600 | 16.631 | +1.48 | 26.591 | +7.61 | 21 / 16 | blow-up → reject |
+| 2000 | 15.784 | +0.64 | 63.864 | +44.89 | 21 / 31 | blow-up → reject |
+
+Fresh high-phase continuation from R21 step2000 at half LR destabilises both
+splits with heavy loop truncation (R21 itself was 0/0 loops at 50 utt). The
+clean-360 step2000 state is a local optimum; do not continue it with a new
+cosine phase. Reject, close direction. (R29 tests the same idea from R22; its
+in-loop guardrail also shows late blow-up.)
