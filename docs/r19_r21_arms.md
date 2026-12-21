@@ -196,3 +196,19 @@ R25a shows the new-domain gain replicates on a resampled 6k pool (both splits
 at step2000); R25b shows the wider 12k aligned pool also passes but does not
 beat R21. R26 confirms combinations destabilise (`other` +4.77). 100-utt
 confirmations for R25a/R25b launched (`21733`, `21734`).
+
+### R25a/R25b 100-utt confirmations (2026-12-21)
+
+Control 100-utt 15.7546 / 19.9887; paired bootstrap 10 000, seed 0.
+
+| arm | split | WER | Δ | 95% CI | loops |
+|---|---|---:|---:|---|---:|
+| **R25a** | clean | 14.3726 | −1.38 | [−3.24, +0.46] | 0 |
+| | other | 20.1019 | **+0.11** | [−2.10, +2.36] | 0 |
+| **R25b** | clean | 24.9309 | **+9.18** | [−0.05, +21.74] | 73 |
+| | other | 19.1959 | −0.79 | [−3.44, +1.75] | 0 |
+
+**R25a: not confirmed** (clean improves, other +0.11 at 100 utt). **R25b:
+reject** (clean blow-up with 73 loop truncations on the 100-utt set; its 50-utt
+step2000 pass did not survive). R21 remains the clean-360 candidate with both
+splits below at 50 and 100 utts.

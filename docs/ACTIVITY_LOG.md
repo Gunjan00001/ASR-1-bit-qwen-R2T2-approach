@@ -1794,3 +1794,7 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   docs/r27_data_unfreeze.md).** R25a/R25b 100-utt confirmations `21733/21734`
   running (R25a clean 14.373 vs control 15.7546). R22 full-other `21636` at
   7h25 (~8h left).
+
+- **R25 100-utt confirmations (2026-12-21):** R25a clean 14.373 (−1.38) /
+  other 20.102 (+0.11) → not confirmed; R25b clean 24.931 (+9.18, 73 loops) /
+  other 19.196 → reject. R27 combo job OOM'd from co-tenant; retrying.
