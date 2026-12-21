@@ -1812,3 +1812,7 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   **No promotion** (gate ≤3.74/≤6.11 unmet): R21/R22 remain frontier
   candidates, retained b12 step1600 control unchanged. R27 (`21826`) running;
   R28 (`21828`) and R29 (`21830`) running. Next: half-LR continuations.
+
+- **R27/R28 training completed (2026-12-21, ~3 h each, step2000 ckpts):**
+  official 50-utt state sweeps (1600+2000, clean+other) submitted for both.
+  R29 still running (`21830`, ~3 h in).
