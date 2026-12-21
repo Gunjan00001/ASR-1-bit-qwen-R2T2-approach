@@ -161,3 +161,19 @@ below 15.1483 / 18.9773, loops not increased (≤0/4), then 100-utt paired
 confirmation vs 15.7546 / 19.9887. Reject if either split worse or loops rise.
 Launcher `scripts/qat_stream_r25.pbs` (24 h walltime; aligner WordsCache
 autosave/resume applies if a job is killed during the long alignment).
+
+### R21 full-split confirmation (2026-12-21)
+
+Exact-Q semantics (`--materialize-effective 1`), 320 ms, official protocol,
+n=2620 clean / n=2939 other; control = `base3_full_{clean,other}_c` full-C
+artifacts (17.0211 / 22.8841; deterministic seed-0 full splits).
+
+| split | n | R21 step2000 | control | Δ | paired 95% CI | loops (R21 vs ctrl) |
+|---|---:|---:|---:|---:|---|---|
+| clean | 2620 | **15.752** | 17.021 | **−1.27** | [−4.40, +2.25] | 93 vs 203 |
+| other | 2939 | **20.857** | 22.884 | **−2.03** | [−4.27, +0.07] | 112 vs 358 |
+
+Both full-split point estimates improve and loop truncations drop ~2–3×, but
+both paired CIs include zero (the other CI upper bound +0.07 just crosses).
+So R21 remains a **point-estimate full-split winner, not a CI-confirmed one**;
+the official control full-C artifact is not replaced.

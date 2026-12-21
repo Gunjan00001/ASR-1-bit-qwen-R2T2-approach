@@ -1775,3 +1775,11 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   19.6489 (−0.34, CI [−2.58,+2.00]), loops 0/0** — both point estimates below
   (weak, CIs include 0). R22 full-split clean launched `20869`; R25a `20862`
   running and R25b `20863` queued; R21 full splits `20843`/`20844` at ~3 h.
+
+- **Full splits (2026-12-21):** R21 step2000 clean **15.752 (−1.27, CI
+  [−4.40,+2.25])**, other **20.857 (−2.03, CI [−4.27,+0.07])** vs control
+  17.021/22.884 — both point estimates improve, loops 93/112 vs 203/358;
+  CIs include 0. R22 step1600 full clean **13.582 (−3.44, CI [−5.74,−1.45],
+  significant)**, loops 19; full other launched `21636`. R25a/R25b/R26
+  sweeps launched `21637/21638/21639` (checkpoints step1200-2000 present;
+  R25 log collided between a/b but checkpoints separate).

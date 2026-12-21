@@ -1,0 +1,17 @@
+{
+  "control": "artifacts/stage1/base3_full_clean_c/C_clean.json",
+  "candidate": "artifacts/stage1/streaming_r21_full_clean.json",
+  "n_utterances": 2620,
+  "control_wer": 17.0211,
+  "candidate_wer": 15.7524,
+  "delta_wer": -1.2686,
+  "bootstrap_95ci": [
+    -4.4012,
+    2.2511
+  ],
+  "candidate_better_utterances": 605,
+  "candidate_worse_utterances": 805,
+  "ties": 1210,
+  "resamples": 10000,
+  "seed": 0
+}

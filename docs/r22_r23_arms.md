@@ -87,3 +87,13 @@ Both point estimates below control at 100 utt (loops 0/0), CIs include zero —
 consistent with R21's weak confirmation. **R22 full-split clean** launched
 (`20869`, exact-Q, 24 h) against full-C 17.021/22.884; `other` full split
 pends a free slot. Neither R21 nor R22 is a strict CI-confirmed promotion yet.
+
+### R22 full-split clean confirmation (2026-12-21)
+
+Exact-Q semantics, n=2620 clean; control full-C `base3_full_clean_c/C_clean.json`
+17.0211; candidate R22 step1600 = **13.582 clean**, Δ **−3.44**, paired 95% CI
+**[−5.74, −1.45]** (CI excludes zero — statistically significant), loops 19 vs
+203. **R22 full `other`** (n=2939, 24 h) launched (`21636`) against control
+22.8841. If it confirms below 22.884 the 50-utt both-splits pass plus full
+clean significance makes R22 the strongest promotion candidate; R21 remains
+the other point-estimate winner.
