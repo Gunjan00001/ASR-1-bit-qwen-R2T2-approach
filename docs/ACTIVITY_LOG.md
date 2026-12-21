@@ -1804,3 +1804,11 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   from R22 step1600, stoch p=.15, prereg `docs/r29_continue_stoch.md`)
   submitted. R22 full-other `21636` ~9h in. Full `pytest -q` 573 passed, 2
   skipped; `ruff check .` clean.
+
+- **R22 full-split `other` (2026-12-21): 21.136 vs control 22.884, Δ −1.75,
+  CI [−4.36,+0.91], loops 134 vs 358.** Full clean was 13.582 (−3.44, CI
+  [−5.74,−1.45], significant, loops 19 vs 203); both splits improve in point
+  estimate with far fewer loops, but strict CI rule fails on other/100-utt.
+  **No promotion** (gate ≤3.74/≤6.11 unmet): R21/R22 remain frontier
+  candidates, retained b12 step1600 control unchanged. R27 (`21826`) running;
+  R28 (`21828`) and R29 (`21830`) running. Next: half-LR continuations.

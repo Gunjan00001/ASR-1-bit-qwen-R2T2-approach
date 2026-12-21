@@ -190,3 +190,22 @@ now **13.32** — but every clean-gain arm pays on `other` (+0.4 to +2.7). R12's
 `other` gain existed only at 50 utts. The combo R17 destabilises clean. Gate
 ≤3.74/≤6.11 unchanged. Next wave R19–R21 targets the trade-off (annealed
 stochastic precision, prefix+unfreeze, clean-360-only new-domain data).
+
+## Addendum — 2026-12-21: R19–R26 closed; R21/R22 frontier candidates
+
+Control b12 step1600: 15.1483 / 18.9773 (50 utt), 15.7546 / 19.9887 (100 utt),
+full-C 17.021 / 22.884 (exact-Q, n=2620/2939).
+
+| arm | 50 utt clean/other | 100 utt clean/other | full clean/other | verdict |
+|---|---|---|---|---|
+| **R21** clean-360 data step2000 | **11.758 / 16.136** | 14.317 / 18.856 (CIs include 0) | 15.752 / 20.857 (CIs include 0; loops 93/112) | candidate, no promotion |
+| **R22** stoch p=.15 step1600 | **14.089 / 17.500** | 14.649 / 19.649 (CIs include 0) | 13.582 / 21.136 (clean CI excludes 0; other CI includes 0; loops 19/134) | candidate, no promotion |
+| R25a resampled 6k step2000 | 12.394 / 18.409 | 14.373 / **20.102** | — | not confirmed |
+| R25b wide pool 12k step2000 | 13.983 / 18.295 | **24.931** / 19.196 | — | reject (73 loops) |
+| R26 data + p=.15 | 12.606 / 23.750 | — | — | reject |
+| R27–R29 | data+U1, half-LR continuations from R21/R22 | — | — | running |
+
+R21/R22 are the only arms meeting both-splits-below at 50 and 100 utts (point
+estimates). R22 additionally has a significant full-clean gain and much lower
+loop counts on both full splits; neither meets the strict R18 CI rule on both
+splits and the gate ≤3.74/≤6.11 is unmet, so the retained control is unchanged.

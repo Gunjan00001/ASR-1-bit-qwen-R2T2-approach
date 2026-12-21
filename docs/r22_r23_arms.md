@@ -97,3 +97,30 @@ Exact-Q semantics, n=2620 clean; control full-C `base3_full_clean_c/C_clean.json
 22.8841. If it confirms below 22.884 the 50-utt both-splits pass plus full
 clean significance makes R22 the strongest promotion candidate; R21 remains
 the other point-estimate winner.
+
+### R22 full-split `other` confirmation (2026-12-21) and promotion decision
+
+Exact-Q semantics (`--materialize-effective 1`), 320 ms, official protocol,
+n=2939; control = `base3_full_other_c/C_other.json` (22.8837; deterministic
+seed-0 full split). Paired bootstrap 10 000, seed 0.
+
+| split | n | R22 step1600 | control C | Δ | paired 95% CI | loops (R22 vs ctrl) |
+|---|---:|---:|---:|---:|---|---|
+| clean | 2620 | **13.582** | 17.021 | **−3.44** | **[−5.74, −1.45]** | 19 vs 203 |
+| other | 2939 | **21.136** | 22.884 | **−1.75** | [−4.36, +0.91] | 134 vs 358 |
+
+Both full-split point estimates improve, loop truncations fall sharply on both
+splits, and the full-clean improvement is statistically significant. The
+full-`other` CI includes zero; the 100-utt paired CIs also include zero
+(14.649 −1.11 / 19.649 −0.34). So R22 meets the point-estimate both-splits +
+100-utt confirmation rule but **not** the R18 strict CI-excluding rule on
+`other` (nor on either 100-utt split).
+
+**Promotion decision:** R22 step1600 is the strongest confirmed research
+candidate alongside R21 step2000 (R21: 50-utt 11.758/16.136, 100-utt
+14.317/18.856, full 15.752/20.857; R22: 50-utt 14.089/17.500, 100-utt
+14.649/19.649, full 13.582/21.136). Neither is promoted: the fixed gate
+(≤3.74 clean / ≤6.11 other) is unmet, and the strict confirmation rule is not
+met on both splits. The retained operating point / control artifacts remain
+the b12 step1600 reference; both R21 and R22 are recorded as frontier points
+and starting checkpoints for follow-ups (R27–R29).
