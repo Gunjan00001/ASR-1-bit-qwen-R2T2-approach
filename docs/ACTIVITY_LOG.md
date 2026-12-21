@@ -1833,3 +1833,8 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   (`r27_full`, clean n=2620 / other n=2939 exact-Q, 24 h). **R29 official
   50-utt: step1600 17.267/24.545; step2000 13.559/22.386 → REJECT** (other
   +4.89).
+
+- **R30/R31 submitted (2026-12-22)** on the R27 recipe: R30 doubled
+  frozen-teacher KL (w=0.1, docs/r30_teacher_kl.md); R31 3000-step cosine
+  schedule (docs/r31_longer_schedule.md). R27 full splits `21969/21970`
+  running (~15 h each).
