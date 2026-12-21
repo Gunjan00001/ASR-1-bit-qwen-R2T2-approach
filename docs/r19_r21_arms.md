@@ -177,3 +177,22 @@ Both full-split point estimates improve and loop truncations drop ~2–3×, but
 both paired CIs include zero (the other CI upper bound +0.07 just crosses).
 So R21 remains a **point-estimate full-split winner, not a CI-confirmed one**;
 the official control full-C artifact is not replaced.
+
+### R25a / R25b results (2026-12-20/21, official 50-utt)
+
+Control 15.1483 / 18.9773 (loops 0/4). Both clean-360 pool arms were run with
+the same b12 recipe/counts over the 12,000-utt clean-360 cache.
+
+| arm | state | clean | ΔC | other | ΔO | loops c/o | verdict |
+|---|---:|---:|---:|---:|---:|---:|---|
+| **R25a** resampled 6k (`ALIGNED_N=6000`) | 1600 | 13.347 | −1.80 | 19.318 | +0.34 | 0/0 | other worse |
+| | **2000** | **12.394** | **−2.75** | **18.409** | **−0.57** | **0/0** | **passes both splits → 100-utt confirmation** |
+| **R25b** aligned pool 12k | 1600 | 14.195 | −0.95 | 20.568 | +1.59 | 1/0 | other worse |
+| | **2000** | **13.983** | **−1.17** | **18.295** | **−0.68** | **0/0** | **passes both splits → 100-utt confirmation** |
+| **R26** clean-360 + p=.15 combo | 1600 | 12.606 | −2.54 | 23.750 | +4.77 | 0/0 | reject (`other`) |
+
+R21 remains the strongest of the clean-360 family (step2000 11.758/16.136).
+R25a shows the new-domain gain replicates on a resampled 6k pool (both splits
+at step2000); R25b shows the wider 12k aligned pool also passes but does not
+beat R21. R26 confirms combinations destabilise (`other` +4.77). 100-utt
+confirmations for R25a/R25b launched (`21733`, `21734`).

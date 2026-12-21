@@ -1783,3 +1783,9 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   significant)**, loops 19; full other launched `21636`. R25a/R25b/R26
   sweeps launched `21637/21638/21639` (checkpoints step1200-2000 present;
   R25 log collided between a/b but checkpoints separate).
+
+- **R25/R26 results (2026-12-21).** R25a step2000 **12.394 / 18.409** (loops
+  0/0) passes both splits; R25b step2000 **13.983 / 18.295** (0/0) passes;
+  R26 combo step1600 12.606 / 23.750 → reject. 100-utt confirmations launched
+  `21733` (r25a) / `21734` (r25b); R21 remains strongest (11.758/16.136);
+  R22 full-other `21636` still running (~4h40 in).
