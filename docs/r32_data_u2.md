@@ -20,3 +20,18 @@ paired confirmation vs 15.7546 / 19.9887 and comparison to the R27 frontier
 (50 utt 12.606/16.477; 100 utt 13.322/19.026). Reject on either split worse,
 loops up, or failure to beat R27 pointwise on both 100-utt splits. Gate
 unchanged. One dose.
+
+## Results (2026-12-23) — PASSES 50-utt and beats R27 on both splits
+
+Control 15.1483 / 18.9773 (loops 0/4), official 50-utt, 320 ms.
+
+| state | clean | ΔC | other | ΔO | loops c/o | verdict |
+|---|---:|---:|---:|---:|---:|---|
+| 1600 | 13.983 | −1.17 | 21.818 | +2.84 | 0 / 0 | other worse |
+| **2000** | **11.864** | **−3.28** ([−6.02, −0.63]) | **16.250** | **−2.73** ([−6.37, +0.21]) | **0 / 0** | **passes; beats R27 (12.606/16.477)** |
+
+At step2000 clean is significantly below control (CI excludes zero), `other`
+improves −2.73 with CI touching zero, loops 0/0, and both splits beat the
+promoted R27 state. **100-utt paired confirmation launched** (`eval_n100.pbs`,
+RUN_TAG=r32_s2000, STEP=2000) vs control 15.7546/19.9887 and the R27 frontier
+13.322/19.026.

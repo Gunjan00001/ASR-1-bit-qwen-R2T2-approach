@@ -1882,3 +1882,10 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   9.43 (best in-loop of the R27-family; stream 14.35). Official 50-utt sweep
   submitted (1600+2000, clean+other). R32 sweep `22148` still running (step1600
   clean file present).
+
+- **R32 (R27 + audio_tower unfreeze) 50-utt sweep (2026-12-23):** step1600
+  13.983 / 21.818 (other worse); **step2000 11.864 (−3.28, CI
+  [−6.02,−0.63]) / 16.250 (−2.73, CI [−6.37,+0.21]), loops 0/0 — passes
+  both-splits rule and beats promoted R27 (12.606/16.477) on both splits.**
+  100-utt paired confirmation launched (`eval_n100.pbs`, RUN_TAG=r32_s2000,
+  STEP=2000).
