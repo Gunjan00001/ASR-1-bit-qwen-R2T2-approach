@@ -1852,3 +1852,11 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   (12.606/16.477), **R27 step2000 is PROMOTED as line-best retained research
   checkpoint**, tag `0.2.55`. Gate ≤3.74/≤6.11 remains unmet (`0.3.0` not
   tagged). R30/R31 official sweeps `21973/21974` still running.
+
+- **R30/R31 partial sweeps (2026-12-22):** R30 step1600 13.877/17.614
+  (clean **20 loops** → reject on loops); step2000 clean 12.076 (18 loops)
+  with `other` pending. R31 step2000 13.665/20.227, step2400 11.335/21.932
+  (clean −3.81 CI excludes 0 but other +2.95 → reject on pair). Both eval jobs
+  hit 6 h walltime; remaining evals (`r30` step2000 other `22110`, `r31`
+  2800/3000 `22111`, 12 h) submitted. **R32** (R27 + audio_tower unfreeze,
+  docs/r32_data_u2.md) launched.
