@@ -1867,3 +1867,8 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   14.407/20.455 → REJECT** (other worse at every state). R31 step3000 = last.pt
   (symlinked) sweep queued. R32 training finished step2000 (checkpoints
   present, official sweep pending job end).
+
+- **R33 launched (2026-12-22):** R27 recipe with lr 5e-6 (2×; docs/r33_lr5e6.md)
+  as the untested LR direction on the promoted recipe. R32 official 50-utt
+  sweep `22148` and R31 step3000 `22144` running. R32 training finished
+  step2000 (checkpoints present; in-loop EVAL 12.08 ternary).
