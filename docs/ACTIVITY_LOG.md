@@ -1898,3 +1898,10 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
 - **R34 launched (2026-12-23):** R32 recipe (clean-360 + U1 + U2) with lr 5e-6
   (docs/r34_u2_lr5e6.md) as the single-variable higher-LR follow-up to R32's
   50-utt-best/100-utt-regression. R33 sweep `22188` running.
+
+- **R33 (lr 5e-6) 50-utt sweep (2026-12-23):** step1600 13.453/18.523;
+  **step2000 11.864 (−3.28, CI [−6.35,−0.49]) / 17.727 (−1.25, CI
+  [−5.46,+2.72]), loops 0/0 — passes control both-splits**, clean better than
+  R27 (12.606) but other worse than R27 (16.477). 100-utt confirmation
+  launched (`eval_n100.pbs`, RUN_TAG=r33_s2000, STEP=2000). R34 `22207`
+  running.
