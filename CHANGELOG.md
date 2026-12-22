@@ -215,3 +215,25 @@ GPU). `0.3.0` stays untagged (the Stage-4 gate's `+1.5` target is not met).
 
 - Package layout (`src/asr1bit/{quant,bitlinear,replace,data,qwen,train,eval,deploy}`),
   `tests/`, `configs/`, `docs/PLANNING.md`, initial `README.md`, `pyproject.toml`.
+
+## 0.2.55 — 2026-12-22
+
+**PROMOTION (line-best research checkpoint).** R27
+(`qat_stream_r27_s2000/step2000`, clean-360 data cache + U1 unfreeze
+`embed_tokens,lm_head,norm`, 2 000 steps, teacher KL 0.05) supersedes
+`aligned17b12/step1600` as the retained operating point:
+
+- 50 utt (STE): **12.606 clean / 16.477 other** vs 15.148 / 18.977 (loops 0/0).
+- 100 utt: **13.322 / 19.026** vs 15.755 / 19.989 (clean Δ −2.43, CI
+  [−4.18, −0.69]; other Δ −0.96, CI [−3.03, +0.83]) — strict-confirmed.
+- Full splits exact-Q: **13.887 / 19.890** vs 17.021 / 22.884 (clean Δ −3.13,
+  CI [−5.38, −1.19]; other Δ −2.99, CI [−4.99, −1.42]; loops 63/66 vs
+  203/358) — both CIs exclude zero.
+
+Stage gate ≤3.74 / ≤6.11 remains unmet; `0.3.0` stays untagged. See
+`docs/r27_data_unfreeze.md`.
+
+### R30/R31 pending
+- R30 (R27 + teacher KL `w=0.1`) and R31 (R27 with 3 000-step cosine schedule)
+  are evaluated separately in `docs/r30_teacher_kl.md` /
+  `docs/r31_longer_schedule.md`; results recorded on completion.

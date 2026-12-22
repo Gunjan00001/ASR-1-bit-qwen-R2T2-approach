@@ -1844,3 +1844,11 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   ternary 9.53 (stream 13.88). Official 50-utt sweeps submitted: `21973`
   (R30 1600/2000), `21974` (R31 2000/2400/2800/3000), both clean+other.
   R27 full splits `21969/21970` running (~3.5 h in).
+
+- **R27 full splits both significant (2026-12-22): clean 13.887 (−3.13, CI
+  [−5.38,−1.19], loops 63 vs 203), other 19.890 (−2.99, CI [−4.99,−1.42],
+  loops 66 vs 358) vs full-C 17.021/22.884.** Combined with 100-utt strict
+  confirmation (13.322/19.026, clean CI excludes 0) and 50-utt pass
+  (12.606/16.477), **R27 step2000 is PROMOTED as line-best retained research
+  checkpoint**, tag `0.2.55`. Gate ≤3.74/≤6.11 remains unmet (`0.3.0` not
+  tagged). R30/R31 official sweeps `21973/21974` still running.

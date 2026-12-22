@@ -209,3 +209,23 @@ R21/R22 are the only arms meeting both-splits-below at 50 and 100 utts (point
 estimates). R22 additionally has a significant full-clean gain and much lower
 loop counts on both full splits; neither meets the strict R18 CI rule on both
 splits and the gate ≤3.74/≤6.11 is unmet, so the retained control is unchanged.
+
+## Promotion — 2026-12-22: R27 step2000 is the new retained line-best
+
+R27 (clean-360 6 000-utterance data cache + U1 unfreeze
+`embed_tokens,lm_head,norm`, 2 000 steps from `qat_17b_recover7/last.pt`,
+teacher KL 0.05) is the first arm to pass every confirmation bar:
+
+| evaluation | control | R27 step2000 | Δ | 95% CI | loops |
+|---|---:|---:|---:|---|---|
+| 50 utt clean (STE) | 15.1483 | **12.606** | −2.54 | [−5.63, +0.52] | 0 vs 0 |
+| 50 utt other (STE) | 18.9773 | **16.477** | −2.50 | [−6.15, +0.65] | 0 vs 4 |
+| 100 utt clean | 15.7546 | **13.322** | **−2.43** | **[−4.18, −0.69]** | 0 vs 0 |
+| 100 utt other | 19.9887 | **19.026** | −0.96 | [−3.03, +0.83] | 0 vs 0 |
+| full clean (exact-Q) | 17.0211 | **13.887** | **−3.13** | **[−5.38, −1.19]** | 63 vs 203 |
+| full other (exact-Q) | 22.8837 | **19.890** | **−2.99** | **[−4.99, −1.42]** | 66 vs 358 |
+
+Promoted as the line-best retained research checkpoint (tag `0.2.55`),
+superseding `b12/step1600`. The fixed gate ≤3.74 clean / ≤6.11 other is still
+unmet, so `0.3.0` remains untagged; R30 (teacher KL 0.1) and R31 (3 000-step
+schedule) are running as follow-ups on this recipe.

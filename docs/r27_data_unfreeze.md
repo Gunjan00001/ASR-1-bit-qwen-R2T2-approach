@@ -51,3 +51,22 @@ also dominates R21/R22 at 100 utts on clean (R21 14.317, R22 14.649) with
 launched (`r27_full`, clean n=2620 / other n=2939) against
 17.021 / 22.884. Gate ≤3.74/≤6.11 unchanged; confirmation is evidence, not a
 gate pass.
+
+### R27 full-split exact-Q confirmation (2026-12-22) — BOTH SPLITS SIGNIFICANT
+
+Exact-Q semantics (`--materialize-effective 1`), 320 ms, official protocol;
+control = full-C `base3_full_{clean,other}_c` (17.021 / 22.884); paired
+bootstrap 10 000, seed 0.
+
+| split | n | R27 step2000 | control C | Δ | paired 95% CI | loops (R27 vs ctrl) |
+|---|---:|---:|---:|---:|---|---|
+| clean | 2620 | **13.887** | 17.021 | **−3.13** | **[−5.38, −1.19]** | 63 vs 203 |
+| other | 2939 | **19.890** | 22.884 | **−2.99** | **[−4.99, −1.42]** | 66 vs 358 |
+
+Both full-split CIs exclude zero, both loop counts fall 3–5×, and this adds
+to the strict 100-utt confirmation (clean CI excludes zero) and the 50-utt
+both-splits pass. **R27 step2000 is promoted as the new line-best retained
+research checkpoint** (tag `0.2.55`), replacing b12/step1600 as the project
+frontier. The stage gate ≤3.74 / ≤6.11 is **unmet**, so `0.3.0` remains
+untagged. Checkpoint: `data/checkpoints/qat_stream_r27_s2000/step2000.pt`
+(SHA-256 `13fbfc53…9f0820`).
