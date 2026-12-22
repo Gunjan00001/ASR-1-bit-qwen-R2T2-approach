@@ -35,3 +35,18 @@ improves −2.73 with CI touching zero, loops 0/0, and both splits beat the
 promoted R27 state. **100-utt paired confirmation launched** (`eval_n100.pbs`,
 RUN_TAG=r32_s2000, STEP=2000) vs control 15.7546/19.9887 and the R27 frontier
 13.322/19.026.
+
+### R32 100-utt confirmation (step2000, 2026-12-23) — below control, but does NOT beat R27
+
+Control 100-utt 15.7546 / 19.9887; paired bootstrap 10 000, seed 0.
+
+| split | R32 step2000 | Δ vs control | 95% CI | R27 frontier |
+|---|---:|---|---|---:|
+| clean | 15.091 | −0.66 | [−2.91, +1.73] | 13.322 |
+| other | 19.706 | −0.28 | [−2.84, +1.89] | 19.026 |
+
+Both point estimates are below control (weak, CIs include zero), but both are
+**worse than the promoted R27 pair** (13.322 / 19.026). The 50-utt advantage of
+R32 over R27 (11.864/16.250 vs 12.606/16.477) did not replicate on 100 utts.
+Per the preregistered comparison rule R32 does **not advance beyond R27**;
+reject as successor, R27 remains the line-best. No full-split run.

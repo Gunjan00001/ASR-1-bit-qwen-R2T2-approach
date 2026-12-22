@@ -1889,3 +1889,8 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   both-splits rule and beats promoted R27 (12.606/16.477) on both splits.**
   100-utt paired confirmation launched (`eval_n100.pbs`, RUN_TAG=r32_s2000,
   STEP=2000).
+
+- **R32 100-utt (2026-12-23): clean 15.091 (−0.66, CI [−2.91,+1.73]),
+  other 19.706 (−0.28, CI [−2.84,+1.89]), loops 0/0** — below control but
+  worse than R27 on both splits (13.322 / 19.026) → does not advance; R27
+  remains line-best, no full-split run.
