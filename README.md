@@ -12,12 +12,17 @@ published streaming quality on CPU/edge.
 - **Scope:** English only, research use, no distribution.
 - **No R2T2 weights/code are used** — R2T2 is a benchmark target only.
 
-> **Status 2026-12-01 — research line closed.** The retained model is ternary
-> `aligned17b12/step1600`: **15.15 clean / 18.98 other** at 320 ms (50 utt;
-> 17.02 / 22.88 on the full clean/other splits). Int4, calibrated PTQ, 2-bit,
-> g64, co-training, mixed k-fp16, QEC, text/EOS guards and state distillation
-> were all measured and rejected. Consolidated report:
-> [`docs/research_consolidation_2026-12.md`](docs/research_consolidation_2026-12.md).
+> **Status 2026-12-22 — new line-best retained (R27, tag `0.2.55`).** The
+> retained research checkpoint is now ternary
+> `qat_stream_r27_s2000/step2000` (clean-360 data + U1 unfreeze): **12.61
+> clean / 16.48 other** at 320 ms (50 utt), **13.32 / 19.03** (100 utt),
+> **13.89 / 19.89** on the full clean/other splits (both full CIs exclude
+> zero; loops 63/66 vs 203/358), superseding `aligned17b12/step1600`
+> (15.15 / 18.98; full 17.02 / 22.88). The stage gate ≤3.74 / ≤6.11 is still
+> unmet (`0.3.0` remains untagged). Details:
+> [`docs/r27_data_unfreeze.md`](docs/r27_data_unfreeze.md),
+> [`docs/frontier_status_2026-12.md`](docs/frontier_status_2026-12.md). Earlier
+> consolidated report: [`docs/research_consolidation_2026-12.md`](docs/research_consolidation_2026-12.md).
 >
 > **Frontier line (2026-12-03):** R4–R8 are measured — PTQ-8 is fp16-class on
 > the full splits (1.997 / 4.144 at 1000 ms, ~3.29 GB); the ternary quantizer
