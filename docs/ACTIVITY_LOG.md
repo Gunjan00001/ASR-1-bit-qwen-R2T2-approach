@@ -1877,3 +1877,8 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   passes the control both-splits rule but is dominated by R27 step2000
   (12.606 / 16.477); R31 closed, 2 000-step schedule retained. R32 sweep
   `22148` at step1600 clean done; R33 `22149` running (~1 h).
+
+- **R33 (lr 5e-6) training finished (2026-12-22):** step2000 in-loop ternary
+  9.43 (best in-loop of the R27-family; stream 14.35). Official 50-utt sweep
+  submitted (1600+2000, clean+other). R32 sweep `22148` still running (step1600
+  clean file present).
