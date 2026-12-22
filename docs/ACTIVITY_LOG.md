@@ -1838,3 +1838,9 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   frozen-teacher KL (w=0.1, docs/r30_teacher_kl.md); R31 3000-step cosine
   schedule (docs/r31_longer_schedule.md). R27 full splits `21969/21970`
   running (~15 h each).
+
+- **R30/R31 training finished (2026-12-22):** R30 step2000 in-loop ternary
+  10.49 (stream 10.82); R31 3000-step schedule finished, step3000 in-loop
+  ternary 9.53 (stream 13.88). Official 50-utt sweeps submitted: `21973`
+  (R30 1600/2000), `21974` (R31 2000/2400/2800/3000), both clean+other.
+  R27 full splits `21969/21970` running (~3.5 h in).
