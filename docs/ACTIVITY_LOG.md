@@ -1909,3 +1909,8 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
 - **R34 training finished (2026-12-23):** in-loop ternary 13.03 at step2000
   (worse than R32's 12.08). Official 50-utt sweep submitted (`22273`,
   1600+2000 clean+other). R33 100-utt `22267` running (clean file present).
+
+- **R33 100-utt (2026-12-23): clean 14.704 (−1.05, CI [−2.93,+0.77]),
+  other 21.744 (+1.76, CI [−0.70,+3.91]), loops 0/0 → REJECT** (`other`
+  worse). Doubling LR is a clean/other trade-off; 2.5e-6 retained. R34 sweep
+  `22273` still running.
