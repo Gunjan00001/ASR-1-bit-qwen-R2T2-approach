@@ -1894,3 +1894,7 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   other 19.706 (−0.28, CI [−2.84,+1.89]), loops 0/0** — below control but
   worse than R27 on both splits (13.322 / 19.026) → does not advance; R27
   remains line-best, no full-split run.
+
+- **R34 launched (2026-12-23):** R32 recipe (clean-360 + U1 + U2) with lr 5e-6
+  (docs/r34_u2_lr5e6.md) as the single-variable higher-LR follow-up to R32's
+  50-utt-best/100-utt-regression. R33 sweep `22188` running.
