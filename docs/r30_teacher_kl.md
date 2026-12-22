@@ -20,3 +20,17 @@ control 15.1483 / 18.9773, loops ≤0/4, then 100-utt paired confirmation vs
 100-utt pair (13.322 / 19.026) in point estimate on both splits. Reject on
 either split worse or loops up. Gate unchanged. One dose; launcher
 `scripts/qat_stream_r30.pbs`.
+
+## Results (2026-12-22) — REJECT (clean loops)
+
+Control 15.1483 / 18.9773 (loops 0/4), official 50-utt, 320 ms.
+
+| state | clean | ΔC | other | ΔO | loops c/o | verdict |
+|---|---:|---:|---:|---:|---:|---|
+| 1600 | 13.877 | −1.27 | 17.614 | −1.36 | **20** / 0 | reject (clean loops) |
+| 2000 | **12.076** | **−3.07** | **17.045** | **−1.93** | **18** / 0 | reject (clean loops) |
+
+Both splits improve in point estimate at both states, but clean loop truncations
+rise from 0 to 18–20, violating the preregistered loops-not-increased rule.
+Teacher KL 0.1 is rejected; the point WER gain is not usable with the loop
+blow-up. One dose; direction closed.

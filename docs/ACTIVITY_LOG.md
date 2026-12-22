@@ -1860,3 +1860,10 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   hit 6 h walltime; remaining evals (`r30` step2000 other `22110`, `r31`
   2800/3000 `22111`, 12 h) submitted. **R32** (R27 + audio_tower unfreeze,
   docs/r32_data_u2.md) launched.
+
+- **R30 final: step2000 12.076 (−3.07) / 17.045 (−1.93), clean loops 18 →
+  REJECT** (loops-not-increased rule violated; step1600 also clean loops 20).
+  **R31: step2000 13.665/20.227, step2400 11.335/21.932, step2800
+  14.407/20.455 → REJECT** (other worse at every state). R31 step3000 = last.pt
+  (symlinked) sweep queued. R32 training finished step2000 (checkpoints
+  present, official sweep pending job end).

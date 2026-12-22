@@ -1,0 +1,17 @@
+{
+  "control": "artifacts/stage1/streaming_qat_stream_aligned17b12_step1600_clean.json",
+  "candidate": "artifacts/stage1/streaming_r30_s2000_step1600_clean.json",
+  "n_utterances": 50,
+  "control_wer": 15.1483,
+  "candidate_wer": 13.8771,
+  "delta_wer": -1.2712,
+  "bootstrap_95ci": [
+    -5.347,
+    3.937
+  ],
+  "candidate_better_utterances": 10,
+  "candidate_worse_utterances": 19,
+  "ties": 21,
+  "resamples": 10000,
+  "seed": 0
+}

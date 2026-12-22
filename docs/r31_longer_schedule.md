@@ -17,3 +17,18 @@ loops ≤0/4) at the best state; to advance beyond R27 it must beat R27's
 confirmed 100-utt pair (13.322 / 19.026) in point estimate on both splits,
 then paired 100-utt confirmation vs control. Reject on either split worse or
 loops up. Gate unchanged. Launcher `scripts/qat_stream_r31.pbs`.
+
+## Results (2026-12-22) — REJECT (other worse)
+
+Control 15.1483 / 18.9773 (loops 0/4); official 50-utt.
+
+| state | clean | ΔC | other | ΔO | loops c/o | verdict |
+|---|---:|---:|---:|---:|---:|---|
+| 2000 | 13.665 | −1.48 | 20.227 | +1.25 | 0 / 0 | other worse |
+| 2400 | **11.335** | **−3.81** | 21.932 | +2.95 | 0 / 0 | other worse |
+| 2800 | 14.407 | −0.74 | 20.455 | +1.48 | 0 / 0 | other worse |
+| 3000 | pending | | pending | | | |
+
+Stretching the cosine schedule to 3 000 steps yields clean gains (step2400
+CI excludes zero) but consistently worsens `other` at every state. Reject;
+the 2 000-step schedule is retained.
