@@ -27,8 +27,10 @@ Control 15.1483 / 18.9773 (loops 0/4); official 50-utt.
 | 2000 | 13.665 | −1.48 | 20.227 | +1.25 | 0 / 0 | other worse |
 | 2400 | **11.335** | **−3.81** | 21.932 | +2.95 | 0 / 0 | other worse |
 | 2800 | 14.407 | −0.74 | 20.455 | +1.48 | 0 / 0 | other worse |
-| 3000 | pending | | pending | | | |
+| 3000 | 13.242 | −1.91 | 18.636 | −0.34 | 0 / 0 | passes control, dominated by R27 (12.606/16.477) |
 
 Stretching the cosine schedule to 3 000 steps yields clean gains (step2400
-CI excludes zero) but consistently worsens `other` at every state. Reject;
-the 2 000-step schedule is retained.
+CI excludes zero) but worsens `other` at steps 2000–2800; only step3000
+passes vs control (13.242/18.636, loops 0/0), and it is dominated by the
+promoted R27 step2000 pair (12.606/16.477) on both splits. **Rejected /
+dominated**; the 2 000-step schedule is retained.

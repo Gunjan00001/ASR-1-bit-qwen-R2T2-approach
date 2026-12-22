@@ -1872,3 +1872,8 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   as the untested LR direction on the promoted recipe. R32 official 50-utt
   sweep `22148` and R31 step3000 `22144` running. R32 training finished
   step2000 (checkpoints present; in-loop EVAL 12.08 ternary).
+
+- **R31 step3000: 13.242 / 18.636 (−1.91 / −0.34 vs control), loops 0/0** —
+  passes the control both-splits rule but is dominated by R27 step2000
+  (12.606 / 16.477); R31 closed, 2 000-step schedule retained. R32 sweep
+  `22148` at step1600 clean done; R33 `22149` running (~1 h).
