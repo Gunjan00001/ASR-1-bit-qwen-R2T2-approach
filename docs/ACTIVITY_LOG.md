@@ -1905,3 +1905,7 @@ results; `22c0d53` CSVs). The results doc on the current branch wrongly said
   R27 (12.606) but other worse than R27 (16.477). 100-utt confirmation
   launched (`eval_n100.pbs`, RUN_TAG=r33_s2000, STEP=2000). R34 `22207`
   running.
+
+- **R34 training finished (2026-12-23):** in-loop ternary 13.03 at step2000
+  (worse than R32's 12.08). Official 50-utt sweep submitted (`22273`,
+  1600+2000 clean+other). R33 100-utt `22267` running (clean file present).
